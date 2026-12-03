@@ -1,8 +1,20 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
-#toasts{top:auto!important;bottom:58px!important;left:auto!important;right:10px!important;width:min(310px,calc(100vw - 20px))!important;flex-direction:column-reverse;pointer-events:none}
-#toasts .toast{pointer-events:auto;display:flex;align-items:center;gap:6px;font-size:12px;padding:6px 8px;max-width:100%;animation:none}
+#toasts{top:30%!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:min(420px,calc(100vw - 24px))!important;flex-direction:column;align-items:stretch;z-index:25!important;pointer-events:none}
+#toasts .toast{pointer-events:auto;display:flex;align-items:center;gap:8px;font-size:15px;padding:10px 12px;max-width:100%;animation:none;box-shadow:0 10px 30px #000c}
 #toasts .toast .grow{flex:1;cursor:pointer;line-height:1.25}#toasts .toast.dec{border:1px solid #d8b45a}
 #toasts .toast button.x{background:none;border:0;color:#9aa;cursor:pointer;padding:0 4px;font-size:14px}
+</style>
+<style>
+#loading,#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font-family:'Space Grotesk',system-ui,sans-serif;color:#f1e6c4}
+#loading{z-index:100;background:radial-gradient(circle at 50% 40%,#16263a,#050a12 70%);transition:opacity .5s}
+#menu{z-index:25;background:linear-gradient(#050a12e6,#050a1299 55%,#050a12e6);backdrop-filter:blur(2px)}
+.gt{margin:0;font-size:clamp(28px,8vw,52px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(90deg,#fff3c4,#e0b84e);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 2px 14px #000a}
+#lbar{width:min(360px,80vw);height:14px;border:1px solid #9a7630;border-radius:9px;background:#0b1320;overflow:hidden}
+#lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9a7630,#f0cf74);transition:width .35s ease}
+#ltxt{font-size:13px;opacity:.8}
+#menu .mb{width:min(320px,80vw);padding:14px 18px;font:600 17px 'Space Grotesk',system-ui,sans-serif;color:#1a1304;background:linear-gradient(180deg,#f0cf74,#b98d2e);border:1px solid #fff3c4;border-radius:12px;cursor:pointer;box-shadow:0 6px 18px #000a}
+#menu .mb.sec{color:#f1e6c4;background:linear-gradient(180deg,#1b2130,#10141c);border-color:#9a7630}
+#menu .mb[hidden]{display:none}
 </style>
 </head><body>
 <title>Simulador Presidencial</title>
@@ -134,6 +146,7 @@ input[type=range]{accent-color:#e0b04c}
 #sc{border-radius:14px;background:linear-gradient(180deg,#171b25f5,#0f131bf5)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<div id="loading"><h1 class="gt">Simulador de presidente</h1><div id="lbar"><i></i></div><div id="ltxt">Carregando… 0%</div></div>
 <div id="app">
  <div id="map"></div>
  <div id="top" class="hidden"></div>
@@ -143,6 +156,7 @@ input[type=range]{accent-color:#e0b04c}
  <div id="bottom" class="hidden"></div>
  <div id="start"><div class="t"><h1 class="hd">ESCOLHA SEU PAÍS</h1><p>Gire o mundo, clique em um país e assuma o governo. Dados de 2026 de fontes públicas; campo sem fonte aparece como n/d.</p></div><div id="sc"></div><div class="hint" id="shint"></div></div>
  <div id="modal"><div id="mbox"></div></div>
+ <div id="menu" hidden><h1 class="gt">Simulador de presidente</h1><p style="margin:0 0 10px;opacity:.8;max-width:340px">Assuma o governo de qualquer país e enfrente economia, Congresso, crises e eleições.</p><button class="mb" id="mnew">Novo jogo</button><button class="mb sec" id="mcont" hidden>Continuar jogo</button><button class="mb sec" id="mhow">Como jogar</button></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -803,7 +817,7 @@ G.vote=function(name,hard,onPass,opts){
  if(roll<odds){onPass(1);c.pc=Math.max(0,c.pc-6);G.addTimeline(`Aprovado no Congresso: ${name}.`,'reforma',c.id);G.addNews({title:`Congresso aprova: ${name}`,body:`A proposta passou com apoio de ${Math.round(odds)}% estimado.`,cs:[c.id],kind:'reforma'});return{ok:1,msg:`Aprovado! (${name})`,passed:1,odds}}
  if(roll<odds+18){onPass(.5);c.pc=Math.max(0,c.pc-8);G.addTimeline(`Congresso aprova versão reduzida: ${name}.`,'reforma',c.id);return{ok:1,msg:`Aprovado com modificações (efeito pela metade): ${name}.`,passed:.5,odds}}
  c.pc=Math.max(0,c.pc-12);c.appr=clamp(c.appr-1.5,3,92);G.addTimeline(`Congresso rejeita: ${name}.`,'derrota',c.id);G.addNews({title:`Congresso rejeita: ${name}`,body:'O governo perde a votação e desgasta capital político.',cs:[c.id],kind:'derrota'});return{ok:0,msg:`Rejeitado pelo Congresso (${name}). Negocie apoio e tente de novo.`,passed:0,odds}};
-G.negotiate=function(){const c=G.S.C[G.S.player];if(c.pc<10)return{ok:0,msg:'Capital político insuficiente (mínimo 10).'};
+G.negotiate=function(){const c=G.S.C[G.S.player];if(c.pc<10)return{ok:0,msg:G.pcMsg(10,'Capital político insuficiente (mínimo 10).')};
  c.pc-=10;const gain=.35+G.rnd()*.3;c.nego=Math.min(1.5,c.nego+gain);c.confPush-=0;c.scandal+=G.rnd()<.12?8:0;
  return{ok:1,msg:`Apoio negociado. Cargos e emendas custaram capital político (${c.pc.toFixed(0)} restante).`}};
 G.ACT={
@@ -939,13 +953,13 @@ G.reactTariff=function(c,d){const S=G.S;if(d<=0)return;
 // ações diplomáticas do jogador
 G.DIP={
  trade(id){const S=G.S,pl=S.C[S.player],o=S.C[id],k=key(pl.id,id),r=G.R(pl.id,id);if(S.deals[k])return{ok:0,msg:'Já existe acordo comercial.'};
-  const p=clamp((r.rel+r.trust-30)/120*(o.ideo==='nacionalista'?.7:1)+pl.nego*.05+(pl.efic-1)*.2,.03,.9);if(pl.pc<5)return{ok:0,msg:'Capital político insuficiente (5).'};pl.pc-=5;
+  const p=clamp((r.rel+r.trust-30)/120*(o.ideo==='nacionalista'?.7:1)+pl.nego*.05+(pl.efic-1)*.2,.03,.9);if(pl.pc<5)return{ok:0,msg:G.pcMsg(5,'Capital político insuficiente (5).')};pl.pc-=5;
   if(G.rnd()<p){S.deals[k]=1;pl.tradeDeals++;o.tradeDeals++;G.mem(pl.id,id,'acordo','Acordo comercial',8,8);G.addTimeline(`Acordo comercial com ${o.n}.`,'acordo',pl.id);G.news2(`${pl.n} e ${o.n} assinam acordo comercial`,'Negociado diretamente pela Presidência.',[pl.id,id],'acordo');return{ok:1,msg:`Acordo assinado com ${o.n}.`}}
   G.mem(pl.id,id,'negociação','Negociação sem acordo',0,-1);return{ok:0,msg:`${o.n} recusou (chance estimada ${Math.round(p*100)}%).`}},
- improve(id){const S=G.S,pl=S.C[S.player],o=S.C[id];if(pl.pc<8)return{ok:0,msg:'Capital político insuficiente (8).'};pl.pc-=8;G.mem(pl.id,id,'visita','Visita de Estado',7+G.rnd()*5,4);return{ok:1,msg:`Relação com ${o.n}: ${G.R(pl.id,id).rel.toFixed(0)}.`}},
+ improve(id){const S=G.S,pl=S.C[S.player],o=S.C[id];if(pl.pc<8)return{ok:0,msg:G.pcMsg(8,'Capital político insuficiente (8).')};pl.pc-=8;G.mem(pl.id,id,'visita','Visita de Estado',7+G.rnd()*5,4);return{ok:1,msg:`Relação com ${o.n}: ${G.R(pl.id,id).rel.toFixed(0)}.`}},
  sanction(id){const S=G.S,pl=S.C[S.player],o=S.C[id],k=key(pl.id,id);if(S.sanc[k])return{ok:0,msg:'Sanções já em vigor.'};S.sanc[k]=pl.id;o.sanctionsOn=(o.sanctionsOn||0)+1;pl.extShock-=.05;G.mem(pl.id,id,'sanção','Sanções do jogador',-20,-10);G.addTimeline(`Sanções impostas a ${o.n}.`,'sanção',pl.id);G.news2(`${pl.n} impõe sanções a ${o.n}`,'Decisão da Presidência.',[pl.id,id],'sanção');return{ok:1,msg:`Sanções a ${o.n}. Comércio com ele cai e a relação azeda.`}},
  lift(id){const S=G.S,pl=S.C[S.player],k=key(pl.id,id);if(!S.sanc[k])return{ok:0,msg:'Sem sanções.'};const t=S.sanc[k]===pl.id?S.C[id]:pl;delete S.sanc[k];t.sanctionsOn=Math.max(0,(t.sanctionsOn||1)-1);G.mem(pl.id,id,'sanção','Sanções suspensas',8,6);return{ok:1,msg:'Sanções suspensas.'}},
- alliance(id){const S=G.S,pl=S.C[S.player],k=key(pl.id,id),r=G.R(pl.id,id);if(S.alliances[k])return{ok:0,msg:'Já são aliados.'};if(pl.pc<15)return{ok:0,msg:'Capital político insuficiente (15).'};pl.pc-=15;
+ alliance(id){const S=G.S,pl=S.C[S.player],k=key(pl.id,id),r=G.R(pl.id,id);if(S.alliances[k])return{ok:0,msg:'Já são aliados.'};if(pl.pc<15)return{ok:0,msg:G.pcMsg(15,'Capital político insuficiente (15).')};pl.pc-=15;
   if(r.rel>35&&r.trust>45&&G.rnd()<(r.rel+r.trust)/180){S.alliances[k]=1;G.mem(pl.id,id,'aliança','Aliança',10,10);G.addTimeline(`Aliança formada com ${S.C[id].n}.`,'aliança',pl.id);return{ok:1,msg:'Aliança formada.'}}return{ok:0,msg:'Proposta recusada (relação ou confiança insuficientes).'}},
  breakDeal(id){const S=G.S,pl=S.C[S.player],k=key(pl.id,id);if(!S.deals[k]&&!S.alliances[k])return{ok:0,msg:'Nada a romper.'};const was=S.deals[k]?'acordo comercial':'aliança';delete S.deals[k];delete S.alliances[k];pl.tradeDeals=Math.max(0,pl.tradeDeals-1);S.C[id].tradeDeals=Math.max(0,S.C[id].tradeDeals-1);
   G.mem(pl.id,id,'rompimento','Você rompeu o '+was,-22,-25);// outros também lembram
@@ -1002,7 +1016,7 @@ function aiResolve(c,e){const lib=['liberal','conservador','tecnocrático'].incl
 G.resolve=function(pi,oi){const c=G.S.C[G.S.player],pd=c.pending[pi];if(!pd)return;const e=G.EVR[pd.ev];e.dec[oi].f(c,pd);c.pending.splice(pi,1);G.addTimeline(`Decisão: ${e.dec[oi].t}.`,'decisao',c.id);return e.dec[oi].t};
 // pesquisas e eleições
 G.poll=function(c){return clamp(c.appr*.82+8+((c.groups&&c.groups.classe_media!=null)?(c.groups.classe_media-50)*.05:0),5,95)};
-G.campaign=function(){const c=G.S.C[G.S.player];if(c.pc<12)return{ok:0,msg:'Capital político insuficiente (12).'};c.pc-=12;c.campBoost=(c.campBoost||0)+2+G.rnd()*2;return{ok:1,msg:'Campanha ativa: pontos extras em apoio estimado.'}};
+G.campaign=function(){const c=G.S.C[G.S.player];if(c.pc<12)return{ok:0,msg:G.pcMsg(12,'Capital político insuficiente (12).')};c.pc-=12;c.campBoost=(c.campBoost||0)+2+G.rnd()*2;return{ok:1,msg:'Campanha ativa: pontos extras em apoio estimado.'}};
 const NEWI=['liberal','social-democrata','conservador','desenvolvimentista','ambientalista','nacionalista','intervencionista','tecnocrático'];
 G.electionStep=function(){const S=G.S,ids=Object.keys(S.C);
  for(const id of ids){const c=S.C[id];if(id===S.player&&S.over)continue;
@@ -1172,20 +1186,20 @@ G.trade=function(force){const S=G.S;const q=Math.floor(G.mIdx()/3);if(T&&T.S===S
 G.TRADE={
  partners(id,k){const t=G.trade(),i=t.idx[id],o=[];for(let j=0;j<t.n;j++){if(j===i)continue;const e=t.E[i*t.n+j],m=t.E[j*t.n+i];o.push({id:t.ids[j],exp:e,imp:m,bal:e-m,vol:e+m})}o.sort((a,b)=>b.vol-a.vol);return o.slice(0,k||8)},
  sum(id){const t=G.trade(),i=t.idx[id];let X=0,M=0,top=0;for(let j=0;j<t.n;j++){X+=t.E[i*t.n+j];M+=t.E[j*t.n+i];top=Math.max(top,t.E[i*t.n+j])}return{X,M,bal:X-M,topShare:X?top/X:0,access:t.A[i]/(S0(id)||1)}},
- tariff(id,dlt){const S=G.S,c=PL(),k=c.id+'>'+id;S.tar=S.tar||{};const cur=S.tar[k]||0;if(dlt>0&&c.pc<3)return{ok:0,msg:'Tarifa bilateral custa 3 de capital político.'};
+ tariff(id,dlt){const S=G.S,c=PL(),k=c.id+'>'+id;S.tar=S.tar||{};const cur=S.tar[k]||0;if(dlt>0&&c.pc<3)return{ok:0,msg:G.pcMsg(3,'Tarifa bilateral custa 3 de capital político.')};
   const nv=clamp(cur+dlt,0,40);if(nv===cur)return{ok:0,msg:'Sem mudança.'};if(dlt>0)c.pc-=3;if(nv)S.tar[k]=nv;else delete S.tar[k];
   if(dlt>0){c.extShock+=.03*dlt*clamp(c.open,.2,.8)/5;G.mem(c.id,id,'tarifa','Tarifa bilateral de '+nv+'%',-4*dlt/5,-3*dlt/5);const o=S.C[id];
    if(!S.tar[id+'>'+c.id]&&R()<clamp(.4+(o.ideo==='nacionalista'?.2:0)-(G.R(c.id,id).trust>60?.15:0),.1,.8)){S.retal=S.retal||[];S.retal.push({from:id,to:c.id,lvl:Math.round(nv*.8),at:G.mIdx()+1+(R()*3|0)})}
    G.news2(`${c.n} sobe tarifas contra ${o.n}`,`Tarifa bilateral de ${nv}% sobre produtos de ${o.n}.`,[c.id,id],'tarifa')}
   T=null;return{ok:1,msg:nv?`Tarifa sobre ${S.C[id].n}: ${nv}%.`:'Tarifa removida.'}},
- truce(id){const S=G.S,c=PL(),r=G.R(c.id,id);const had=(S.tar[c.id+'>'+id]||S.tar[id+'>'+c.id]);if(!had)return{ok:0,msg:'Não há tarifas entre vocês.'};if(c.pc<4)return{ok:0,msg:'Trégua custa 4 de capital político.'};c.pc-=4;
+ truce(id){const S=G.S,c=PL(),r=G.R(c.id,id);const had=(S.tar[c.id+'>'+id]||S.tar[id+'>'+c.id]);if(!had)return{ok:0,msg:'Não há tarifas entre vocês.'};if(c.pc<4)return{ok:0,msg:G.pcMsg(4,'Trégua custa 4 de capital político.')};c.pc-=4;
   if(R()<clamp((r.rel+r.trust)/150+.1,.05,.85)){delete S.tar[c.id+'>'+id];delete S.tar[id+'>'+c.id];G.mem(c.id,id,'acordo','Trégua comercial',6,5);T=null;G.news2(`${c.n} e ${S.C[id].n} encerram guerra tarifária`,'Tarifas bilaterais retiradas.',[c.id,id],'acordo');return{ok:1,msg:'Trégua aceita; tarifas removidas.'}}
   G.mem(c.id,id,'tarifa','Trégua recusada',-1,-1);return{ok:0,msg:'Proposta de trégua recusada.'}}};
 function S0(id){const c=G.S.C[id];if(c.A0==null){c.A0=G.trade().A[G.trade().idx[id]]}return c.A0}
 
 // ================= BLOCOS =================
 G.BLOC={
- join(id){const S=G.S,c=PL(),b=BL[id];if(isMem(id,c.id))return{ok:0,msg:'Já é membro.'};if(c.pc<12)return{ok:0,msg:'Adesão custa 12 de capital político.'};
+ join(id){const S=G.S,c=PL(),b=BL[id];if(isMem(id,c.id))return{ok:0,msg:'Já é membro.'};if(c.pc<12)return{ok:0,msg:G.pcMsg(12,'Adesão custa 12 de capital político.')};
   const ms=S.blocs[id].map(x=>S.C[x]),req=b.need||{};
   if(req.dem&&!c.dem)return{ok:0,msg:b.n+' exige regime democrático.'};if(req.idh&&c.idh<req.idh)return{ok:0,msg:b.n+' exige IDH acima de '+req.idh+'.'};if(req.oil&&c.com<req.oil)return{ok:0,msg:'A OPEP só aceita grandes exportadores (dependência de commodities acima de '+req.oil*100+'%).'};
   if(!ms.length)return{ok:0,msg:'Bloco vazio.'};
@@ -1195,7 +1209,7 @@ G.BLOC={
   G.mem(c.id,ms[0].id,'acordo','Adesão negada',-2,-2);return{ok:0,msg:`Adesão ao ${b.n} negada (relação média ${rel.toFixed(0)}, confiança ${tr.toFixed(0)}). Melhore as relações com os membros.`}},
  leave(id){const S=G.S,c=PL(),b=BL[id];if(!isMem(id,c.id))return{ok:0,msg:'Não é membro.'};S.blocs[id]=S.blocs[id].filter(x=>x!==c.id);T=null;
   S.blocs[id].forEach(x=>{G.mem(c.id,x,'rompimento','Saída do '+b.n,-6,-8)});c.appr-=b.t==='econ'?2:1;c.confPush-=2;G.addTimeline(`Saída do bloco: ${b.n}.`,'crise',c.id);G.news2(`${c.n} sai do ${b.n}`,'A saída reduz o acesso preferencial a mercados e a confiança dos parceiros.',[c.id],'rompimento');return{ok:1,msg:'Você deixou o '+b.n+'.'}},
- sanction(id,target){const S=G.S,c=PL(),b=BL[id];if(!isMem(id,c.id))return{ok:0,msg:'Só membros propõem.'};if(isMem(id,target))return{ok:0,msg:'Alvo é membro do bloco.'};if(c.pc<8)return{ok:0,msg:'Sanção coletiva custa 8 de capital político.'};c.pc-=8;
+ sanction(id,target){const S=G.S,c=PL(),b=BL[id];if(!isMem(id,c.id))return{ok:0,msg:'Só membros propõem.'};if(isMem(id,target))return{ok:0,msg:'Alvo é membro do bloco.'};if(c.pc<8)return{ok:0,msg:G.pcMsg(8,'Sanção coletiva custa 8 de capital político.')};c.pc-=8;
   const ms=S.blocs[id].filter(x=>x!==c.id&&x!==target);let yes=1;ms.forEach(x=>{const r=G.R(x,target).rel,rp=G.R(x,c.id);if(R()<clamp(.5-r/150+rp.rel/200+(S.fav[c.id+'>'+x]||0)*.05,.1,.9))yes++});
   if(yes>(ms.length+1)/2){S.blocs[id].forEach(x=>{const k=key(x,target);if(!S.sanc[k]){S.sanc[k]=x;S.C[target].sanctionsOn=(S.C[target].sanctionsOn||0)+1}});T=null;G.news2(`${b.n} aprova sanções contra ${S.C[target].n}`,`${yes} de ${ms.length+1} votos.`,[c.id,target],'sanção');return{ok:1,msg:'Sanções coletivas aprovadas.'}}
   return{ok:0,msg:`Proposta derrotada (${yes} de ${ms.length+1} votos).`}}};
@@ -1234,7 +1248,7 @@ const _mem=G.mem;G.mem=function(a,b,type,txt,dRel,dTrust){_mem(a,b,type,txt,dRel
   if(neg&&(S.alliances[k]||rb.rel>45)){ra.rel=clamp(ra.rel-(S.alliances[k]?2:1)*Math.min(2,Math.abs(dRel)/6),-100,100);ra.trust=clamp(ra.trust-.6,0,100)}
   else if(pos&&(S.alliances[k]||rb.rel>50)){ra.rel=clamp(ra.rel+.6*Math.min(2,dRel/6),-100,100)}}};
 G.repOf=function(id){const S=G.S;let s=0,w=0;for(const o of Object.keys(S.C)){if(o===id)continue;const r=S.rel[key(id,o)];if(!r)continue;const x=Math.sqrt(S.C[o].ngdp);s+=(r.rel*.5+(r.trust-50)*.5)*x;w+=x}return clamp(50+(w?s/w:0)*1.1-((S.rep&&S.rep[id])||0)*2.5,0,100)};
-G.DIP.aid=function(id){const S=G.S,c=PL(),o=S.C[id];if(c.pc<4)return{ok:0,msg:'Ajuda externa custa 4 de capital político.'};c.pc-=4;c.debt+=c.ngdp*.0015;o.extShock+=.12;
+G.DIP.aid=function(id){const S=G.S,c=PL(),o=S.C[id];if(c.pc<4)return{ok:0,msg:G.pcMsg(4,'Ajuda externa custa 4 de capital político.')};c.pc-=4;c.debt+=c.ngdp*.0015;o.extShock+=.12;
  S.fav[c.id+'>'+id]=(S.fav[c.id+'>'+id]||0)+1;G.mem(c.id,id,'ajuda','Ajuda externa',9,8);G.news2(`${c.n} envia ajuda a ${o.n}`,'Assistência financeira e humanitária.',[c.id,id],'acordo');return{ok:1,msg:`Ajuda enviada a ${o.n}. Cria um favor a cobrar (votos em blocos, apoio em crises).`}};
 
 // ================= GUERRA =================
@@ -1298,12 +1312,12 @@ function mind(x,y){const k=key(x,y);if(MD[k]!=null)return MD[k];const A=pts(x),B
  for(let i=0;i<A.length;i+=sd){const sa=ta.sl[i],ca=ta.cl[i],lo=ta.lo[i],lat=ta.la[i];for(let j=0;j<B.length;j+=sd){if(Math.abs(lat-tb.la[j])*RK>m+.001)continue;const v=6371*Math.acos(Math.min(1,sa*tb.sl[j]+ca*tb.cl[j]*Math.cos((lo-tb.lo[j])*r)));if(v<m)m=v}}return MD[k]=m}
 function dmat0(a,b){const t=G.trade();return t.d[t.idx[a]*t.n+t.idx[b]]}
 G.WAR={
- declare(id){const S=G.S,c=PL();if(c.pc<20)return{ok:0,msg:'Declarar guerra exige 20 de capital político.'};if(G.atWar(c.id).length)return{ok:0,msg:'Você já está em guerra.'};if(hasWar(c.id,id)||G.atWar(id).length&&false)return{ok:0,msg:'Já em guerra.'};
+ declare(id){const S=G.S,c=PL();if(c.pc<20)return{ok:0,msg:G.pcMsg(20,'Declarar guerra exige 20 de capital político.')};if(G.atWar(c.id).length)return{ok:0,msg:'Você já está em guerra.'};if(hasWar(c.id,id)||G.atWar(id).length&&false)return{ok:0,msg:'Já em guerra.'};
   if(NUC.has(id)&&NUC.has(c.id))return{ok:0,msg:'Guerra direta entre potências nucleares: não simulada.'};if(NUC.has(id)&&!NUC.has(c.id))return{ok:0,msg:'O alvo tem armas nucleares: o jogo bloqueia esta guerra.'};
   c.pc-=20;const w=startWar(c.id,id,'O governo de '+c.n+' decide pela força.');return{ok:1,msg:'Guerra declarada. Acompanhe a frente no painel Mundo > Guerra.'}},
  posture(wid,p){const w=G.S.wars.find(x=>x.id===wid),S=G.S;if(!w||w.over)return{ok:0,msg:'Guerra inexistente.'};if(w.a===S.player)w.posA=p;else if(w.b===S.player)w.posB=p;else return{ok:0,msg:'Você não é beligerante direto.'};return{ok:1,msg:p==='off'?'Postura ofensiva: avanço mais rápido e custo maior.':'Postura defensiva.'}},
- mobilize(){const c=PL();if(c.pc<8)return{ok:0,msg:'Mobilização custa 8 de capital político.'};c.pc-=8;c.mil=clamp(c.mil+6,5,100);c.debt+=c.ngdp*.01;c.rally=(c.rally||0)-1.5;return{ok:1,msg:'Mobilização geral: poder militar +6, custo de 1% do PIB.'}},
- ask(wid){const S=G.S,c=PL(),w=S.wars.find(x=>x.id===wid);if(!w||w.over)return{ok:0,msg:'Guerra inexistente.'};if(c.pc<5)return{ok:0,msg:'Pedir apoio custa 5 de capital político.'};c.pc-=5;const side=w.a===c.id||w.aAll.includes(c.id)?'aAll':'bAll',foe=side==='aAll'?w.b:w.a;let n=0;
+ mobilize(){const c=PL();if(c.pc<8)return{ok:0,msg:G.pcMsg(8,'Mobilização custa 8 de capital político.')};c.pc-=8;c.mil=clamp(c.mil+6,5,100);c.debt+=c.ngdp*.01;c.rally=(c.rally||0)-1.5;return{ok:1,msg:'Mobilização geral: poder militar +6, custo de 1% do PIB.'}},
+ ask(wid){const S=G.S,c=PL(),w=S.wars.find(x=>x.id===wid);if(!w||w.over)return{ok:0,msg:'Guerra inexistente.'};if(c.pc<5)return{ok:0,msg:G.pcMsg(5,'Pedir apoio custa 5 de capital político.')};c.pc-=5;const side=w.a===c.id||w.aAll.includes(c.id)?'aAll':'bAll',foe=side==='aAll'?w.b:w.a;let n=0;
   for(const t of Object.keys(S.C)){if(t===c.id||t===foe||w.aAll.includes(t)||w.bAll.includes(t)||t===w.a||t===w.b)continue;const k=key(t,c.id),r=S.rel[k];const p=(S.alliances[k]?.5:0)+Math.max(0,r.rel-30)/200+(S.fav[c.id+'>'+t]||0)*.08;if(p>0&&R()<p&&n<3&&S.C[t].ngdp>5){w[side].push(t);n++;G.mem(t,c.id,'defesa','Apoio militar',4,4)}}
   return{ok:n>0,msg:n?`${n} país(es) entram ao seu lado.`:'Ninguém aceitou entrar na guerra.'}},
  ceasefire(wid){const S=G.S,c=PL(),w=S.wars.find(x=>x.id===wid);if(!w||w.over)return{ok:0,msg:'Guerra inexistente.'};const mine=w.a===c.id?1:-1,mo=G.mIdx()-w.start,p=clamp(.2+(w.front*mine<0?.35:-.1)+mo*.012+(S.C[w.a===c.id?w.b:w.a].dem?.1:0),.05,.85);
@@ -1388,10 +1402,10 @@ function pressStep(){const S=G.S,c=PL();if(!c)return;const P=S.press=S.press||{t
  if(!c.dem&&P.trust<30&&R()<.01)c.stab-=1;
  P.tmean=P.tmean==null?T:P.tmean*.96+T*.04}
 G.PRESS={
- conf(){const c=PL(),P=G.S.press;if(c.pc<3)return{ok:0,msg:'Coletiva custa 3 de capital político.'};c.pc-=3;c.rally=(c.rally||0)+1.2;if(P){P.trust=clamp(P.trust+1.5,0,100)}return{ok:1,msg:'Coletiva de imprensa: apoio +1,2 e confiança na mídia melhora.'}},
- verba(){const c=PL(),P=G.S.press;if(c.pc<4)return{ok:0,msg:'Verba de publicidade custa 4 de capital político e US$ 0,5 bi.'};c.pc-=4;c.debt+=.5;P.boost.oficial=6;P.boost.indep=0;if((c.corr||0)>40&&R()<.3){c.scandal=(c.scandal||0)+8;return{ok:1,msg:'A verba rendeu cobertura favorável, mas vazou: escândalo +8.'}}return{ok:1,msg:'Cobertura mais favorável por 6 meses.'}},
- regulate(){const c=PL(),P=G.S.press;if(c.pc<6)return{ok:0,msg:'Regular as redes custa 6 de capital político.'};c.pc-=6;P.ctl=12;c.rally=(c.rally||0)-(c.dem?2.5:.5);c.stab+=c.dem?-1:1;if(c.dem)G.S.press.trust=Math.max(0,P.trust-5);return{ok:1,msg:c.dem?'Regulação das redes: reduz a viralização, mas gera acusação de censura.':'Controle das redes: calma aparente por 12 meses.'}},
- verif(){const c=PL(),P=G.S.press;if(c.pc<5)return{ok:0,msg:'Unidade de checagem custa 5 de capital político.'};c.pc-=5;c.debt+=.2;P.trust=clamp(P.trust+6,0,100);return{ok:1,msg:'Unidade de checagem criada: confiança na imprensa +6.'}}};
+ conf(){const c=PL(),P=G.S.press;if(c.pc<3)return{ok:0,msg:G.pcMsg(3,'Coletiva custa 3 de capital político.')};c.pc-=3;c.rally=(c.rally||0)+1.2;if(P){P.trust=clamp(P.trust+1.5,0,100)}return{ok:1,msg:'Coletiva de imprensa: apoio +1,2 e confiança na mídia melhora.'}},
+ verba(){const c=PL(),P=G.S.press;if(c.pc<4)return{ok:0,msg:G.pcMsg(4,'Verba de publicidade custa 4 de capital político e US$ 0,5 bi.')};c.pc-=4;c.debt+=.5;P.boost.oficial=6;P.boost.indep=0;if((c.corr||0)>40&&R()<.3){c.scandal=(c.scandal||0)+8;return{ok:1,msg:'A verba rendeu cobertura favorável, mas vazou: escândalo +8.'}}return{ok:1,msg:'Cobertura mais favorável por 6 meses.'}},
+ regulate(){const c=PL(),P=G.S.press;if(c.pc<6)return{ok:0,msg:G.pcMsg(6,'Regular as redes custa 6 de capital político.')};c.pc-=6;P.ctl=12;c.rally=(c.rally||0)-(c.dem?2.5:.5);c.stab+=c.dem?-1:1;if(c.dem)G.S.press.trust=Math.max(0,P.trust-5);return{ok:1,msg:c.dem?'Regulação das redes: reduz a viralização, mas gera acusação de censura.':'Controle das redes: calma aparente por 12 meses.'}},
+ verif(){const c=PL(),P=G.S.press;if(c.pc<5)return{ok:0,msg:G.pcMsg(5,'Unidade de checagem custa 5 de capital político.')};c.pc-=5;c.debt+=.2;P.trust=clamp(P.trust+6,0,100);return{ok:1,msg:'Unidade de checagem criada: confiança na imprensa +6.'}}};
 
 // ================= PLACAR E CONQUISTAS =================
 G.SCORE=[{k:'idh',n:'IDH',f:c=>c.idh,fmt:v=>v.toFixed(3)},{k:'gdppc',n:'PIB per capita',f:c=>c.ngdp*1000/c.pop,fmt:v=>'US$ '+Math.round(v).toLocaleString('pt-BR')},{k:'stab',n:'Estabilidade',f:c=>c.stab,fmt:v=>v.toFixed(0)+'/100'},
@@ -1839,17 +1853,17 @@ G.polSupport=function(){const S=G.S,P=S.pol;if(!P)return null;const co=new Set(P
  return{dep:dep*100,gov:gv*100,pref:mv*100,total:clamp(dep*100*.72+gv*100*.14+mv*100*.14,0,100),co}};
 G.POL={};
 G.POL.setParty=function(k,free){const c=G.S.C.BRA,P=G.S.pol;if(!P||!PBY[k])return{ok:0,msg:'Indisponível.'};if(P.party===k)return{ok:0,msg:'Você já é filiado a '+k+'.'};
- if(P.party&&!free){if(c.pc<20)return{ok:0,msg:'Trocar de partido custa 20 de capital político.'};c.pc-=20;c.appr=clamp(c.appr-3,3,92);G.addNews({title:`Presidente troca de partido: ${P.party} → ${k}`,body:'A migração é vista como oportunismo por parte do eleitorado e irrita antigos aliados.',cs:['BRA'],kind:'politica',xy:c.xy});P.loy[P.party]=Math.max(10,P.loy[P.party]-25)}
+ if(P.party&&!free){if(c.pc<20)return{ok:0,msg:G.pcMsg(20,'Trocar de partido custa 20 de capital político.')};c.pc-=20;c.appr=clamp(c.appr-3,3,92);G.addNews({title:`Presidente troca de partido: ${P.party} → ${k}`,body:'A migração é vista como oportunismo por parte do eleitorado e irrita antigos aliados.',cs:['BRA'],kind:'politica',xy:c.xy});P.loy[P.party]=Math.max(10,P.loy[P.party]-25)}
  P.party=k;P.coalition=P.coalition.filter(x=>x!==k);P.loy[k]=100;if(PARTYIDEO[k])c.ideo=PARTYIDEO[k];return{ok:1,msg:'Filiado ao '+k+'. Seus parlamentares e prefeitos do partido passam a ser base natural.'}};
 G.POL.coalition=function(k,on){const c=G.S.C.BRA,P=G.S.pol;if(!P||!P.party)return{ok:0,msg:'Filie-se a um partido primeiro.'};if(k===P.party)return{ok:0,msg:'É o seu partido.'};
  if(!on){P.coalition=P.coalition.filter(x=>x!==k);return{ok:1,msg:k+' deixa a coalizão.'}}
- if(P.loy[k]<42)return{ok:0,msg:k+' recusa: afinidade com o governo muito baixa ('+Math.round(P.loy[k])+').'};if(c.pc<8)return{ok:0,msg:'Cargos e ministérios custam 8 de capital político.'};
+ if(P.loy[k]<42)return{ok:0,msg:k+' recusa: afinidade com o governo muito baixa ('+Math.round(P.loy[k])+').'};if(c.pc<8)return{ok:0,msg:G.pcMsg(8,'Cargos e ministérios custam 8 de capital político.')};
  c.pc-=8;P.coalition.push(k);c.scandal+=1.5;P.loy[k]=Math.min(100,P.loy[k]+6);return{ok:1,msg:k+' entra na coalizão (cargos e emendas negociados).'}};
 // ---- apoio popular ----
 G.POL.rally=function(kind,uf){const c=G.S.C[G.S.player],P=G.S.pol;
- if(kind==='comicio'){if(c.pc<6)return{ok:0,msg:'Comício custa 6 de capital político.'};c.pc-=6;c.rally=Math.min(8,c.rally+3);return{ok:1,msg:'Comício: +3 pontos de apoio, que se dissipam em alguns meses.'}}
- if(kind==='midia'){if(c.pc<4)return{ok:0,msg:'Campanha publicitária custa 4 de capital político e US$ 0,5 bi.'};c.pc-=4;c.debt+=.5;c.rally=Math.min(8,c.rally+2.5);if((c.corr||0)>40&&R()<.3){c.scandal+=6;G.addNews({title:'Gastos com publicidade viram escândalo',body:'Oposição questiona contratos da propaganda oficial.',cs:[c.id],kind:'escandalo',xy:c.xy})}return{ok:1,msg:'Campanha publicitária: +2,5 de apoio temporário.'}}
- if(kind==='visita'&&P&&uf){const r=G.S.regions.find(x=>x.id===uf);if(!r)return{ok:0,msg:'UF inválida.'};if(c.pc<3)return{ok:0,msg:'Visita custa 3 de capital político.'};c.pc-=3;r.appr=clamp(r.appr+4,3,95);P.ufs[uf].gov.ap=clamp(P.ufs[uf].gov.ap+(P.coalition.includes(P.ufs[uf].gov.party)||P.ufs[uf].gov.party===P.party?2:-1),5,95);c.rally=Math.min(8,c.rally+.6);return{ok:1,msg:'Visita a '+r.n+': aprovação local +4.'}}
+ if(kind==='comicio'){if(c.pc<6)return{ok:0,msg:G.pcMsg(6,'Comício custa 6 de capital político.')};c.pc-=6;c.rally=Math.min(8,c.rally+3);return{ok:1,msg:'Comício: +3 pontos de apoio, que se dissipam em alguns meses.'}}
+ if(kind==='midia'){if(c.pc<4)return{ok:0,msg:G.pcMsg(4,'Campanha publicitária custa 4 de capital político e US$ 0,5 bi.')};c.pc-=4;c.debt+=.5;c.rally=Math.min(8,c.rally+2.5);if((c.corr||0)>40&&R()<.3){c.scandal+=6;G.addNews({title:'Gastos com publicidade viram escândalo',body:'Oposição questiona contratos da propaganda oficial.',cs:[c.id],kind:'escandalo',xy:c.xy})}return{ok:1,msg:'Campanha publicitária: +2,5 de apoio temporário.'}}
+ if(kind==='visita'&&P&&uf){const r=G.S.regions.find(x=>x.id===uf);if(!r)return{ok:0,msg:'UF inválida.'};if(c.pc<3)return{ok:0,msg:G.pcMsg(3,'Visita custa 3 de capital político.')};c.pc-=3;r.appr=clamp(r.appr+4,3,95);P.ufs[uf].gov.ap=clamp(P.ufs[uf].gov.ap+(P.coalition.includes(P.ufs[uf].gov.party)||P.ufs[uf].gov.party===P.party?2:-1),5,95);c.rally=Math.min(8,c.rally+.6);return{ok:1,msg:'Visita a '+r.n+': aprovação local +4.'}}
  return{ok:0,msg:'Ação inválida.'}};
 // ---- Lei de Responsabilidade Gerencial ----
 G.POL.gerencial=function(){const P=G.S.pol;if(!P)return{ok:0,msg:'Só no Brasil.'};if(P.law.gerencial)return{ok:0,msg:'Já em vigor.'};
@@ -1882,10 +1896,11 @@ function oilStep(c){const o=G.S.pol&&G.S.pol.oil||c.oil;if(!o)return;const mo=G.
  else{c.conf=clamp(c.conf+.03,5,95)}
  o.fxHit=(o.fxHit||0)+.05*budFrac*ramp}
 G.POL.oilChoice=function(c,fund){const P=G.S.pol;const o={start:G.S.mon,fund,fundBal:0,rev:0,spend:0};if(P)P.oil=o;else c.oil=o;c.com=Math.min(.95,c.com+.12);c.potBonus+=.08;return o};
+G.POL.oilStep=oilStep;
 // ---- favelas ----
 G.POL.favOp=function(uf,big){const S=G.S,c=S.C.BRA,P=S.pol;if(!P)return{ok:0,msg:'Só no Brasil.'};const f=P.fav[uf],r=S.regions.find(x=>x.id===uf);if(!f||!r)return{ok:0,msg:'UF inválida.'};
  if(f.pop<.01)return{ok:0,msg:'Não há favelas relevantes em '+r.n+'.'};if(f.cd>0)return{ok:0,msg:'Aguarde '+f.cd+' meses entre operações em '+r.n+'.'};
- const cost=big?.6:.15,pcC=big?10:5;if(c.pc<pcC)return{ok:0,msg:'Capital político insuficiente ('+pcC+').'};c.pc-=pcC;c.debt+=cost*(1+f.pop/3);f.cd=big?5:3;f.ops++;P.stats.ops++;
+ const cost=big?.6:.15,pcC=big?10:5;if(c.pc<pcC)return{ok:0,msg:G.pcMsg(pcC,'Capital político insuficiente ('+pcC+').')};c.pc-=pcC;c.debt+=cost*(1+f.pop/3);f.cd=big?5:3;f.ops++;P.stats.ops++;
  const gov=P.ufs[uf].gov,ally=gov.party===P.party||P.coalition.includes(gov.party);
  const p=clamp(.38+c.q.seg/220+(c.shares.seguranca/c.baseShares.seguranca-1)*.25+(ally?.1:-.05)+(gov.comp-.5)*.15-f.ctrl/220-(big?.08:0),.08,.88);
  const x=R(),size=big?1.8:1,dead=Math.round(R()*(big?40:12)*(f.ctrl/50));
@@ -1895,11 +1910,11 @@ G.POL.favOp=function(uf,big){const S=G.S,c=S.C.BRA,P=S.pol;if(!P)return{ok:0,msg
   G.addNews({title:'Operação em '+r.n+' deixa mortos entre civis',body:'O território é recuperado em parte, mas a ação é denunciada por violações de direitos humanos e vira escândalo.',cs:['BRA'],kind:'escandalo',xy:r.xy});return{ok:1,msg:'Sucesso parcial em '+r.n+', mas com custo político (mortes de civis).'}}
  f.ctrl=Math.min(95,f.ctrl+(big?7:4));r.seg=clamp(r.seg-(big?5:3),0,100);r.appr=clamp(r.appr-(big?7:4),3,95);c.appr=clamp(c.appr-(big?1.8:.8),3,92);c.scandal+=big?15:8;f.dead+=dead*2;
  G.addNews({title:'Operação fracassa em '+r.n,body:'As forças de segurança recuam sob forte resistência. Facções se fortalecem e a violência local aumenta.',cs:['BRA'],kind:'derrota',xy:r.xy});return{ok:0,msg:'FRACASSO em '+r.n+': facções se fortalecem, segurança local cai.'}};
-G.POL.favAll=function(){const P=G.S.pol;if(!P)return{ok:0,msg:'Só no Brasil.'};const c=G.S.C.BRA;if(c.pc<40)return{ok:0,msg:'Operação nacional exige 40 de capital político.'};
+G.POL.favAll=function(){const P=G.S.pol;if(!P)return{ok:0,msg:'Só no Brasil.'};const c=G.S.C.BRA;if(c.pc<40)return{ok:0,msg:G.pcMsg(40,'Operação nacional exige 40 de capital político.')};
  c.pc-=40;let w=0,l=0,part=0;Object.keys(P.fav).forEach(u=>{const f=P.fav[u],r=G.S.regions.find(x=>x.id===u);if(f.pop<.05)return;f.cd=0;const pc0=c.pc;c.pc=99;const res=G.POL.favOp(u,true);c.pc=pc0;res.ok?(/parcial/.test(res.msg)?part++:w++):l++});
  return{ok:1,msg:`Operação nacional: ${w} sucessos, ${part} parciais, ${l} fracassos. O desgaste político é alto.`}};
 G.POL.favUrb=function(uf){const S=G.S,c=S.C.BRA,P=S.pol,f=P&&P.fav[uf],r=S.regions.find(x=>x.id===uf);if(!f)return{ok:0,msg:'Só no Brasil.'};if(f.urbOn)return{ok:0,msg:'Programa já em curso.'};if(f.pop<.01)return{ok:0,msg:'Sem favelas relevantes.'};
- if(f.ctrl>55)return{ok:0,msg:'Território sob controle de facção ('+Math.round(f.ctrl)+'%): sem segurança não há obra. Retome o território antes (abaixo de 55%).'};if(c.pc<8)return{ok:0,msg:'Capital político insuficiente (8).'};c.pc-=8;f.urbOn=true;return{ok:1,msg:'Programa de urbanização iniciado em '+r.n+'.'}};
+ if(f.ctrl>55)return{ok:0,msg:'Território sob controle de facção ('+Math.round(f.ctrl)+'%): sem segurança não há obra. Retome o território antes (abaixo de 55%).'};if(c.pc<8)return{ok:0,msg:G.pcMsg(8,'Capital político insuficiente (8).')};c.pc-=8;f.urbOn=true;return{ok:1,msg:'Programa de urbanização iniciado em '+r.n+'.'}};
 G.POL.favStop=function(uf){const f=G.S.pol&&G.S.pol.fav[uf];if(!f||!f.urbOn)return{ok:0,msg:'Sem programa.'};f.urbOn=false;return{ok:1,msg:'Programa interrompido.'}};
 function favStep(c){const S=G.S,P=S.pol;let spend=0;Object.keys(P.fav).forEach(u=>{const f=P.fav[u],r=S.regions.find(x=>x.id===u);if(f.cd>0)f.cd--;
   // facções retomam espaço onde o Estado está ausente
@@ -1939,8 +1954,8 @@ G.EVR.revolta={id:'revolta',dec:[
 // ---- ditadura / golpe ----
 G.polD=function(c){const P=G.S.pol;if(P&&P.dict.on&&c.id==='BRA')return P.dict;return c.autoD||(c.autoD={repress:35,revolt:0,unrest:0})};
 G.polDictOdds=function(){const c=G.S.C[G.S.player],P=G.S.pol;if(!P)return null;const D=P.dict,sp=G.polSupport();const p=clamp((D.milSup*.42+sp.total*.2+c.appr*.28+(100-D.inst)*.1)/100-.18,.02,.92);return{p,mil:D.milSup,cg:sp.total,ap:c.appr,inst:D.inst,ok:D.milSup>=60&&(sp.total>=45||c.appr>=55)&&c.dem}};
-G.POL.dictCourt=function(){const c=G.S.C.BRA,P=G.S.pol,D=P.dict;if(!c.dem)return{ok:0,msg:'Já não há democracia a erodir.'};if(c.pc<8)return{ok:0,msg:'Custa 8 de capital político.'};c.pc-=8;D.inst=Math.max(5,D.inst-6);c.scandal+=5;c.appr=clamp(c.appr-1,3,92);return{ok:1,msg:'Pressão sobre imprensa e tribunais: instituições −6, escândalo +5.'}};
-G.POL.dictMil=function(){const c=G.S.C.BRA,P=G.S.pol,D=P.dict;if(c.pc<8)return{ok:0,msg:'Custa 8 de capital político.'};c.pc-=8;D.milSup=Math.min(100,D.milSup+8);c.shares.defesa*=1.04;return{ok:1,msg:'Cúpula militar agradada: apoio +8 (orçamento de defesa +4%).'}};
+G.POL.dictCourt=function(){const c=G.S.C.BRA,P=G.S.pol,D=P.dict;if(!c.dem)return{ok:0,msg:'Já não há democracia a erodir.'};if(c.pc<8)return{ok:0,msg:G.pcMsg(8,'Custa 8 de capital político.')};c.pc-=8;D.inst=Math.max(5,D.inst-6);c.scandal+=5;c.appr=clamp(c.appr-1,3,92);return{ok:1,msg:'Pressão sobre imprensa e tribunais: instituições −6, escândalo +5.'}};
+G.POL.dictMil=function(){const c=G.S.C.BRA,P=G.S.pol,D=P.dict;if(c.pc<8)return{ok:0,msg:G.pcMsg(8,'Custa 8 de capital político.')};c.pc-=8;D.milSup=Math.min(100,D.milSup+8);c.shares.defesa*=1.04;return{ok:1,msg:'Cúpula militar agradada: apoio +8 (orçamento de defesa +4%).'}};
 G.POL.coup=function(){const c=G.S.C.BRA,P=G.S.pol,D=P.dict,o=G.polDictOdds();if(!o||!o.ok)return{ok:0,msg:'Sem apoio suficiente: exige militares ≥ 60 e (base no Congresso ≥ 45% ou aprovação ≥ 55%).'};D.tries++;
  if(R()<o.p){D.on=true;D.since=G.S.mon;c.dem=false;c.dictator=true;c.reg='Ditadura';c.pol.tipo='autoritario';c.pol.form='Ditadura (autogolpe)';c.nextElection=9999;P.nextMuni=null;c.stab=clamp(c.stab-12,5,98);c.conf=clamp(c.conf-14,5,95);c.fxShock+=6;D.repress=45;D.inst=10;c.corr!=null&&(c.corr=Math.min(100,c.corr+8));
   Object.keys(G.S.C).forEach(i=>{if(i!==c.id&&G.S.C[i].dem)G.mem(c.id,i,'crise','Golpe de Estado',-22,-14)});
@@ -2036,8 +2051,8 @@ G.vote=function(name,hard,onPass,opts){const S=G.S,c=S.C[S.player],P=S.pol;if(!P
 function popSupport(c,b){const d=c.pol&&c.pol.ideoPop||[33,34,33],rel=1-((c.pol&&c.pol.relig.find(x=>/Sem religião/.test(x[0]))||[0,20])[1])/100;
  const eco=(d[0]*(1-b.eco)+d[1]*.5+d[2]*b.eco)/100,cu=b.cult>=0?rel:1-rel;return clamp(.6*eco+.4*(.5+(cu-.5)*Math.abs(b.cult)),0,1)}
 G.EVR.projeto={id:'projeto',dec:[
- {t:'Sancionar',d:'O projeto vira lei. Agrada a quem o apoia e irrita quem se opõe.',f:(c,pd)=>{const b=BILLBY[pd.ctx.b],sp=popSupport(c,b),dl=(sp-.5)*10;b.f(c);c.appr=clamp(c.appr+dl,3,92);G.addNews({title:'Presidente sanciona: '+b.t,body:`Efeito sobre a aprovação: ${dl>=0?'+':''}${dl.toFixed(1)} (apoio popular estimado ${Math.round(sp*100)}%).`,cs:[c.id],kind:'politica',xy:c.xy})}},
- {t:'Vetar',d:'O Congresso pode derrubar o veto; se derrubar, a lei vale sem crédito para você. Se mantiver, o projeto morre.',f:(c,pd)=>{const b=BILLBY[pd.ctx.b],sp=popSupport(c,b),dl=-(sp-.5)*6;const ov=(pd.ctx.cy/513>.5&&pd.ctx.sy/81>.5)&&R()<clamp((pd.ctx.cy/513-.4)*3,.1,.9);c.appr=clamp(c.appr+dl,3,92);c.pc=Math.max(0,c.pc-3);
+ {t:'Sancionar',d:'O projeto vira lei. Agrada a quem o apoia e irrita quem se opõe.',f:(c,pd)=>{const b=BILLBY[pd.ctx.b],sp=popSupport(c,b),dl=(sp-.5)*10;b.f(c);c.appr=clamp(c.appr+dl,3,92);G.addNews({title:(G.sancTxt?G.sancTxt():'Presidente sanciona')+': '+b.t,body:`Efeito sobre a aprovação: ${dl>=0?'+':''}${dl.toFixed(1)} (apoio popular estimado ${Math.round(sp*100)}%).`,cs:[c.id],kind:'politica',xy:c.xy})}},
+ {t:'Vetar',d:'O Congresso pode derrubar o veto; se derrubar, a lei vale sem crédito para você. Se mantiver, o projeto morre.',f:(c,pd)=>{const b=BILLBY[pd.ctx.b],sp=popSupport(c,b),dl=-(sp-.5)*6;const cz=pd.ctx.csz||513,sz=pd.ctx.ssz===0?0:(pd.ctx.ssz||81),ov=(pd.ctx.cy/cz>.5&&(!sz||pd.ctx.sy/sz>.5))&&R()<clamp((pd.ctx.cy/cz-.4)*3,.1,.9);c.appr=clamp(c.appr+dl,3,92);c.pc=Math.max(0,c.pc-3);
   if(ov){b.f(c);c.appr=clamp(c.appr-1,3,92);G.addNews({title:'Congresso derruba veto: '+b.t,body:'A lei entra em vigor contra a vontade do governo.',cs:[c.id],kind:'derrota',xy:c.xy})}else G.addNews({title:'Veto a "'+b.t+'" é mantido',body:'O projeto morre. Efeito sobre a aprovação: '+(dl>=0?'+':'')+dl.toFixed(1)+'.',cs:[c.id],kind:'politica',xy:c.xy})}}]};
 G.EVR.pedidoGov={id:'pedidoGov',dec:[
  {t:'Atender o pedido (US$ 1 bi)',d:'Repasse emergencial ao estado. Fortalece o governador e a relação com você.',f:(c,pd)=>{const U=G.S.pol.ufs[pd.ctx.uf],r=G.S.regions.find(x=>x.id===pd.ctx.uf);c.debt+=1;U.gov.rel=clamp(U.gov.rel+22,-100,100);U.gov.ap=clamp(U.gov.ap+6,5,95);r[pd.ctx.m]=clamp(r[pd.ctx.m]+3,0,100);r.appr=clamp(r.appr+2,3,95)}},
@@ -2753,9 +2768,29 @@ MEX:{ex:'Presidente',ch:[['Câmara de Deputados',500],['Senado',128]],sn:'Estado
  S:'Cidade do México|Cidade do México|9.2|15.5|-.4;Estado do México|Toluca|17.6|9|-.3;Nuevo León|Monterrey|5.9|8|.1;Jalisco|Guadalajara|8.5|7.3|.1;Veracruz|Xalapa|8.1|4.5|-.3;Guanajuato|Guanajuato|6.2|4.6|.3;Puebla|Puebla|6.6|3.6|-.1;Chihuahua|Chihuahua|3.8|3.4|.3;Coahuila|Saltillo|3.2|3.5|.2'}
 };
 G.PRE=PRE;
+// ---- gerador para TODOS os outros países: partidos e regiões genéricos, calibrados por população, regime e ideologia ----
+// (não são os partidos reais: o jogo avisa isso na tela; países de PRE continuam com dados próprios)
+const GA=[['ESQ','Frente de Esquerda',12],['SOC','Social-Democratas',33],['VER','Aliança Verde',24],['CEN','Movimento de Centro',50],['LIB','Partido Liberal',63],['CON','Partido Conservador',72],['NAC','União Nacionalista',86]];
+const GR=['Norte','Sul','Leste','Oeste','Nordeste','Noroeste','Sudeste','Sudoeste','Centro','Litoral','Interior','Fronteira'];
+function autoPRE(c){if(!c||!c.id)return null;
+ const reg=c.reg,pop=Math.max(.001,c.pop||.001),parl=reg==='Parlamentarista'||reg==='Monarquia',one=reg==='Partido único';
+ const lower=Math.round(cl(Math.pow(pop,1/3)*100,15,650)),bic=pop>=40&&!one&&reg!=='Monarquia';
+ const ch=[[one?'Assembleia Popular Nacional':parl?'Parlamento':'Câmara dos Deputados',lower]];if(bic)ch.push([parl?'Câmara Alta':'Senado',Math.max(15,Math.round(lower*.2))]);
+ const my=IDM[c.ideo]||50;let P;
+ if(!c.dem)P=one?'GOV|Partido Único|'+my+'|96;OUT|Independentes e organizações de massa|45|4':'GOV|Partidos alinhados ao poder|'+my+'|82;OUT|Independentes|45|18';
+ else{const n=pop<3?4:pop<15?5:pop<80?6:7,pick=n===7?[0,1,2,3,4,5,6]:n===6?[0,1,3,4,5,6]:n===5?[0,1,3,5,6]:[1,3,5,6];
+  const A=pick.map(i=>GA[i]),w=A.map(a=>Math.exp(-Math.pow((a[2]-my)/24,2))*(.55+G.rnd()*.9)+.12);
+  let bi=0;A.forEach((a,i)=>{if(Math.abs(a[2]-my)<Math.abs(A[bi][2]-my))bi=i});w[bi]*=1.6;const s=w.reduce((x,y)=>x+y,0);
+  P=A.map((a,i)=>a[0]+'|'+a[1]+'|'+a[2]+'|'+(w[i]/s*94).toFixed(1)).join(';')+';OUT|Outros e regionais|50|6'}
+ const ns=pop<1?3:pop<5?4:pop<20?6:pop<60?8:pop<150?10:12,wp=[],wg=[];
+ for(let i=0;i<ns;i++){wp.push((i?1:2)/(1+i*.3)*(.7+G.rnd()*.6));wg.push((i?1:1.9)/(1+i*.3)*(.6+G.rnd()*.8))}
+ const sp=wp.reduce((x,y)=>x+y,0),sg=wg.reduce((x,y)=>x+y,0);
+ const S=wp.map((x,i)=>[i?'Região '+GR[(i-1)%GR.length]:'Região da capital',i?'—':(c.capital||'—'),(pop*x/sp).toFixed(3),(100*wg[i]/sg).toFixed(2),(i?G.rnd()-.5:-.15).toFixed(2)].join('|')).join(';');
+ return{ex:parl?'Primeiro-ministro':'Presidente',ch,sn:'Regiões',gt:parl?'Chefe do governo regional':'Governador',P,S}}
+G.autoPRE=autoPRE;
 const IDM={liberal:70,'social-democrata':35,conservador:80,desenvolvimentista:40,ambientalista:30,nacionalista:75,intervencionista:22,'tecnocrático':52};
 function alloc(w,n){const s=w.reduce((a,b)=>a+b,0)||1,r=w.map(x=>x/s*n),o=r.map(Math.floor);let k=n-o.reduce((a,b)=>a+b,0);r.map((x,i)=>[x-o[i],i]).sort((a,b)=>b[0]-a[0]).forEach(z=>{if(k-->0)o[z[1]]++});return o}
-function build(c){const d=PRE[c.id];if(!d)return null;
+function build(c){const d=PRE[c.id]||autoPRE(c);if(!d)return null;
  const parties=d.P.split(';').map(s=>{const a=s.split('|');return{id:a[0],n:a[1],ideo:+a[2],pct:+a[3]}});
  const sizes=d.ch.map(x=>x[1]);const lower=alloc(parties.map(p=>p.pct),sizes[0]);
  const up=sizes[1]?alloc(parties.map(p=>p.pct*(.75+G.rnd()*.5)),sizes[1]):null;
@@ -2766,11 +2801,11 @@ function build(c){const d=PRE[c.id];if(!d)return null;
  if(c.pop>tp+.5||tg<99)subs.push({n:'Demais ('+d.sn.toLowerCase()+')',cap:'—',pop:Math.max(.1,c.pop-tp),gdp:Math.max(.1,100-tg),lean:0,rest:1});
  subs.forEach(s=>{const w=parties.map(p=>p.pct*Math.exp(-2.2*Math.abs((p.ideo-50)/50-s.lean)));let x=G.rnd()*w.reduce((a,b)=>a+b,0),g=parties[0];if(c.dem)for(let i=0;i<parties.length;i++){x-=w[i];if(x<=0){g=parties[i];break}}
   s.gov={party:g.id,ap:cl(50+G.gauss()*8,20,80)};s.uf=.8+G.rnd()*.5;s.appr=cl(c.appr+G.gauss()*4,10,90)});
- return{id:c.id,ex:d.ex,chs:d.ch,size:sizes,sn:d.sn,gt:d.gt,parties,party:own.id,coalition:[],loy,subs,visits:0}}
+ return{id:c.id,ex:d.ex,chs:d.ch,size:sizes,sn:d.sn,gt:d.gt,parties,party:own.id,coalition:[],loy,subs,visits:0,gen:!PRE[c.id],y:d.y,q:d.q,note:d.note}}
 const pI=(P)=>(P.parties.find(p=>p.id===P.party)||{ideo:50}).ideo;
 G.pol2Support=function(){const P=G.S.pol2;if(!P)return 0;const co=new Set(P.coalition);co.add(P.party);let s=0;P.parties.forEach(p=>{s+=p.seats*cl((P.loy[p.id]-30)/70,0,1)*(co.has(p.id)?1:.3)});return s/P.size[0]};
 G.pol2GovShare=function(){const P=G.S.pol2,co=new Set(P.coalition);co.add(P.party);return P.subs.filter(s=>co.has(s.gov.party)).length/P.subs.length};
-const _pi=G.polInit;G.polInit=function(){_pi();const S=G.S;S.pol2=null;if(!S.player||S.player==='BRA'||S.pol)return;const c=S.C[S.player];if(c&&PRE[c.id]){S.pol2=build(c);if(S.pol2&&c.dem&&c.cg)c.cg.base=cl(G.pol2Support()*100+12,12,92)}};
+const _pi=G.polInit;G.polInit=function(){_pi();const S=G.S;S.pol2=null;if(!S.player||S.player==='BRA'||S.pol)return;const c=S.C[S.player];if(c){S.pol2=build(c);if(S.pol2&&c.dem&&c.cg)c.cg.base=cl(G.pol2Support()*100+12,12,92)}};
 function pol2Month(){const S=G.S,P=S.pol2,c=S&&S.C[S.player];if(!P||!c)return;const my=pI(P);
  P.parties.forEach(p=>{if(p.id===P.party)return;const ally=P.coalition.includes(p.id),aff=1-Math.abs(p.ideo-my)/100;P.loy[p.id]=cl(P.loy[p.id]+(c.appr-50)*(ally?.03:.012)+(aff-.55)*.6,5,100);
   if(ally&&P.loy[p.id]<30){P.coalition=P.coalition.filter(x=>x!==p.id);G.addNews({title:`${p.n} rompe com o governo de ${c.n}`,body:'A perda de apoio no Legislativo dificulta a aprovação de leis.',cs:[c.id],kind:'politica',xy:c.xy})}});
@@ -2778,11 +2813,153 @@ function pol2Month(){const S=G.S,P=S.pol2,c=S&&S.C[S.player];if(!P||!c)return;co
  const co=new Set(P.coalition);co.add(P.party);
  P.subs.forEach(s=>{const align=1-Math.abs(s.lean-(my-50)/50);const tg=c.appr+(align-.5)*10+(co.has(s.gov.party)?3:-2);s.appr=cl(s.appr+(tg-s.appr)*.2,5,95);s.gov.ap=cl(s.gov.ap+(s.appr-s.gov.ap)*.05+G.gauss()*.6,10,90)})}
 G.POL2={
-setParty(k){const P=G.S.pol2,c=G.S.C[G.S.player];if(!P)return{ok:0,msg:'Indisponível.'};if(P.party===k)return{ok:0,msg:'Você já é filiado a este partido.'};if(c.pc<20)return{ok:0,msg:'Trocar de partido custa 20 de capital político.'};
+setParty(k){const P=G.S.pol2,c=G.S.C[G.S.player];if(!P)return{ok:0,msg:'Indisponível.'};if(P.party===k)return{ok:0,msg:'Você já é filiado a este partido.'};if(c.pc<20)return{ok:0,msg:G.pcMsg(20,'Trocar de partido custa 20 de capital político.')};
  c.pc-=20;c.appr=cl(c.appr-3,3,92);P.loy[P.party]=Math.max(10,P.loy[P.party]-25);P.party=k;P.coalition=P.coalition.filter(x=>x!==k);P.loy[k]=100;G.addNews({title:`Chefe de governo de ${c.n} troca de partido: ${k}`,body:'A migração irrita antigos aliados e é vista como oportunismo.',cs:[c.id],kind:'politica',xy:c.xy});return{ok:1,msg:'Filiado a '+k+'.'}},
 coalition(k,on){const P=G.S.pol2,c=G.S.C[G.S.player];if(!on){P.coalition=P.coalition.filter(x=>x!==k);return{ok:1,msg:k+' deixa a coalizão.'}}
- if(P.loy[k]<42)return{ok:0,msg:k+' recusa: afinidade muito baixa ('+Math.round(P.loy[k])+').'};if(c.pc<8)return{ok:0,msg:'Cargos e acordos custam 8 de capital político.'};c.pc-=8;P.coalition.push(k);c.scandal+=1;P.loy[k]=Math.min(100,P.loy[k]+6);return{ok:1,msg:k+' entra na coalizão.'}},
-visit(i){const P=G.S.pol2,c=G.S.C[G.S.player],s=P.subs[i];if(!s)return{ok:0,msg:'Inválido.'};if(c.pc<3)return{ok:0,msg:'Visita custa 3 de capital político.'};c.pc-=3;s.appr=cl(s.appr+4,5,95);c.rally=Math.min(8,(c.rally||0)+.4);return{ok:1,msg:'Visita a '+s.n+': aprovação local +4.'}}};
+ if(P.loy[k]<42)return{ok:0,msg:k+' recusa: afinidade muito baixa ('+Math.round(P.loy[k])+').'};if(c.pc<8)return{ok:0,msg:G.pcMsg(8,'Cargos e acordos custam 8 de capital político.')};c.pc-=8;P.coalition.push(k);c.scandal+=1;P.loy[k]=Math.min(100,P.loy[k]+6);return{ok:1,msg:k+' entra na coalizão.'}},
+visit(i){const P=G.S.pol2,c=G.S.C[G.S.player],s=P.subs[i];if(!s)return{ok:0,msg:'Inválido.'};if(c.pc<3)return{ok:0,msg:G.pcMsg(3,'Visita custa 3 de capital político.')};c.pc-=3;s.appr=cl(s.appr+4,5,95);c.rally=Math.min(8,(c.rally||0)+.4);return{ok:1,msg:'Visita a '+s.n+': aprovação local +4.'}}};
+// ================= pol3: o que o Brasil já tinha (projetos no Congresso, pedidos de governadores, eleições, golpe), agora para qualquer país =================
+const rr=()=>G.rnd(),sg3=x=>1/(1+Math.exp(-x)),NOBILL={jornada:1,bancada:1};
+const stT=v=>v<30?'esquerda':v<45?'centro-esquerda':v<56?'centro':v<72?'centro-direita':'direita';
+const wpk=w=>{let x=rr()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){x-=w[i];if(x<=0)return i}return w.length-1};
+function push3(c,ev,title,body,ctx){if(c.pending.some(p=>p.ev===ev))return;c.pending.push({ev,t:G.mIdx(),title,body,ctx:ctx||{}})}
+G.sancTxt=()=>{const x=G.S.pol2;return x&&x.ex==='Primeiro-ministro'?'Governo promulga':'Presidente sanciona'};
+G.pol2Dict=()=>{const P=G.S.pol2;return P.dict||(P.dict={on:false,milSup:25+Math.round(rr()*25),inst:75,tries:0})};
+// votação de um projeto: cada partido vota conforme a distância ideológica (economia e costumes); aliados pesam um pouco a favor
+function vote3(b){const P=G.S.pol2,co=new Set(P.coalition);co.add(P.party);const R2=P.size.map(()=>({y:0,n:0}));
+ P.parties.forEach(p=>{const cult=(p.ideo-50)/50;let u=1-Math.abs(b.eco-p.ideo/100)*1.3+.4*b.cult*cult;if(co.has(p.id))u+=.06*(P.loy[p.id]||50)/100;
+  const yes=cl(sg3((u-.55)*7)+(rr()-.5)*.1,0,1);P.size.forEach((_,i)=>{const s=p.s[i]||0,y=Math.round(s*yes);R2[i].y+=y;R2[i].n+=s-y})});
+ return{cy:R2[0].y,cn:R2[0].n,sy:R2[1]?R2[1].y:0,sn:R2[1]?R2[1].n:0,ok:R2.every((r,i)=>r.y>P.size[i]/2)}}
+function legislate3(c){const P=G.S.pol2;P.done=P.done||{};P.log=P.log||[];const au=P.parties[wpk(P.parties.map(p=>p.seats+.1))],cult=(au.ideo-50)/50;
+ const pool=G.BILLS.filter(b=>!NOBILL[b.id]),b=pool[wpk(pool.map(b=>Math.exp(-4*(Math.abs(b.eco-au.ideo/100)+Math.abs(b.cult-cult)*.6))))];
+ if(P.done[b.id]&&G.mIdx()-P.done[b.id]<60)return;P.done[b.id]=G.mIdx();
+ const v=vote3(b),Tx=P.chs[0][0]+' '+v.cy+'×'+v.cn+(P.chs[1]?'; '+P.chs[1][0]+' '+v.sy+'×'+v.sn:'')+'.',autor='bancada do '+au.n+', posição '+stT(au.ideo);
+ P.log.unshift({d:{...G.S.date},t:b.t+' (autoria: '+au.id+')',r:v.ok?'aprovado no Legislativo':'rejeitado',v:Tx});if(P.log.length>20)P.log.length=20;
+ if(v.ok)push3(c,'projeto','Legislativo aprova projeto: '+b.t,'Autoria: '+autor+'. '+b.d+' '+Tx+' Você precisa sancionar ou vetar.',{b:b.id,cy:v.cy,sy:v.sy,csz:P.size[0],ssz:P.size[1]||0});
+ else G.addNews({title:'Legislativo rejeita projeto: '+b.t,body:'Autoria: '+autor+'. '+Tx,cs:[c.id],kind:'politica',xy:c.xy})}
+// eleição legislativa e regional (dispara quando o núcleo do jogo marca uma nova data de eleição)
+function election3(c,P){const sw=cl(1+(c.appr-45)/55,.5,1.6),own=new Set(P.coalition);own.add(P.party);
+ const w=P.parties.map(p=>Math.max(.2,p.seats/P.size[0])*(own.has(p.id)?sw:1)*(.88+rr()*.24)),lo=alloc(w,P.size[0]),up=P.size[1]?alloc(w.map(x=>x*(.75+rr()*.5)),P.size[1]):null;
+ P.parties.forEach((p,i)=>{p.s=[lo[i]];if(up)p.s.push(up[i]);p.seats=lo[i]});
+ P.subs.forEach(s=>{if(s.gov.ap+G.gauss()*8>47)s.gov.ap=cl(s.gov.ap-5,25,80);else{const ww=P.parties.map(p=>p.seats*Math.exp(-2.2*Math.abs((p.ideo-50)/50-s.lean))+.1);s.gov={party:P.parties[wpk(ww)].id,ap:cl(50+G.gauss()*8,20,80),rel:0}}});
+ G.addNews({title:'Eleições legislativas e regionais em '+c.n,body:'Base governista em '+P.chs[0][0]+': '+Math.round(G.pol2Support()*100)+'%. '+P.sn+' governados por aliados: '+Math.round(G.pol2GovShare()*100)+'%.',cs:[c.id],kind:'eleicao',xy:c.xy})}
+function pol3Month(){const S=G.S,P=S&&S.pol2,c=S&&S.C[S.player];if(!P||!c||S.over)return;if(P.lastNE==null)P.lastNE=c.nextElection;
+ if(c.dem){if(c.nextElection>P.lastNE+20)election3(c,P);
+  P.legT=(P.legT||0)+1;if(P.legT>=3){P.legT=0;legislate3(c)}
+  P.coalition.forEach(k=>{if(P.loy[k]<48&&rr()<.04)push3(c,'coligacao2',k+' ameaça deixar a coalizão','O partido cobra mais cargos e emendas para continuar votando com o governo.',{p:k})});
+  if(P.coalition.length>2&&rr()<.02*P.coalition.length)c.scandal+=3;
+  if(rr()<.004)push3(c,'costumes','Pauta de costumes divide o país','Um projeto polêmico sobre costumes chega ao plenário e a sociedade se divide. Religiosos e seculares cobram posição do governo.')}
+ P.subs.forEach(s=>{if(s.gov.rel)s.gov.rel*=.985});
+ if(rr()<.05){const i=wpk(P.subs.map(s=>s.rest?0:Math.max(1,70-s.appr))),s=P.subs[i],pa=P.parties.find(p=>p.id===s.gov.party)||{ideo:50},tema=['segurança pública','saúde','educação','obras de infraestrutura','enchentes e desastres naturais','dívida regional'][Math.floor(rr()*6)];
+  push3(c,'pedidoGov2','Governo regional de '+s.n+' ('+s.gov.party+') pede ajuda federal','Cenário simulado: pede repasse emergencial para '+tema+'. Perfil da gestão: '+stT(pa.ideo)+'.',{i})}
+ if(c.dem&&rr()<.03){const s=P.subs[Math.floor(rr()*P.subs.length)];if(s&&!s.rest){if(rr()<.3){const ww=P.parties.map(p=>p.seats+.1);s.gov={party:P.parties[wpk(ww)].id,ap:50,rel:0};G.addNews({title:'Governante de '+s.n+' é afastado do cargo',body:'A Justiça determina o afastamento por improbidade em um caso simulado.',cs:[c.id],kind:'politica',xy:c.xy})}else{s.gov.ap=cl(s.gov.ap-12,10,90);G.addNews({title:'Operação simulada investiga o governo de '+s.n+' ('+s.gov.party+')',body:'Investigação fictícia sobre desvio de recursos públicos derruba a aprovação do governante regional.',cs:[c.id],kind:'escandalo',xy:c.xy})}}}
+ P.subs.forEach(s=>{if(s.gov.rel)s.appr=cl(s.appr+s.gov.rel*.004,5,95)});
+ if(c.dem&&P.muniT>0){P.muniT--;if(P.muniT===3)G.addNews({title:'Eleições locais se aproximam em '+c.n,body:'Prefeituras das capitais regionais estão em disputa. Sua popularidade e a força dos aliados pesam no resultado.',cs:[c.id],kind:'eleicao',xy:c.xy});if(P.muniT===0){muni3(c,P);P.muniT=48}}
+ P.lastNE=c.nextElection}
+function muni3(c,P){const own=new Set(P.coalition);own.add(P.party);let won=0,n=0;
+ P.subs.forEach(s=>{if(s.rest)return;n++;const w=P.parties.map(p=>Math.max(.2,p.seats/P.size[0])*Math.exp(-1.6*Math.abs((p.ideo-50)/50-s.lean))*(own.has(p.id)?cl(1+(c.appr-45)/60,.55,1.6):1)*(.8+rr()*.4));
+  const pa=P.parties[wpk(w)];s.mayor={party:pa.id,ap:cl(50+G.gauss()*9,20,85)};if(own.has(pa.id))won++});
+ const sh=won/Math.max(1,n),d=(sh-.45)*10;P.muni={last:{y:G.S.date.y,sh}};c.appr=cl(c.appr+d*.3,3,92);c.rally=Math.min(8,(c.rally||0)+Math.max(0,d)*.3);
+ G.addNews({title:'Eleições locais em '+c.n+': aliados do governo vencem em '+Math.round(sh*100)+'% das capitais regionais',body:sh>.5?'O governo sai fortalecido das urnas locais.':sh<.35?'Derrota expressiva do governo nas cidades.':'Resultado dividido nas principais cidades.',cs:[c.id],kind:'eleicao',xy:c.xy})}
+const _m3=G.monthStep;G.monthStep=function(){_m3();pol3Month()};
+G.EVR.coligacao2={id:'coligacao2',dec:[
+ {t:'Dar cargos e emendas ao partido',d:'Custa 10 de capital político e US$ 0,6 bi; o partido volta à coalizão.',f:(c,pd)=>{const P=G.S.pol2;c.pc=Math.max(0,c.pc-10);c.debt+=.6;c.scandal+=2;P.loy[pd.ctx.p]=Math.min(100,P.loy[pd.ctx.p]+25);if(!P.coalition.includes(pd.ctx.p))P.coalition.push(pd.ctx.p)}},
+ {t:'Deixar o partido ir embora',d:'Preserva o caixa, mas perde cadeiras na votação.',f:(c,pd)=>{const P=G.S.pol2;P.coalition=P.coalition.filter(x=>x!==pd.ctx.p);P.loy[pd.ctx.p]=Math.max(10,P.loy[pd.ctx.p]-15)}}]};
+G.EVR.pedidoGov2={id:'pedidoGov2',dec:[
+ {t:'Atender o pedido (US$ 1 bi)',d:'Repasse emergencial à região. Fortalece o governante regional e a relação com você.',f:(c,pd)=>{const s=G.S.pol2.subs[pd.ctx.i];if(!s)return;c.debt+=1;s.gov.rel=cl((s.gov.rel||0)+22,-100,100);s.gov.ap=cl(s.gov.ap+6,5,95);s.appr=cl(s.appr+2,3,95)}},
+ {t:'Condicionar ao apoio no Legislativo',d:'Repassa só se o governante e a bancada do partido votarem com o governo. Dá certo com aliados; opositores se irritam.',f:(c,pd)=>{const s=G.S.pol2.subs[pd.ctx.i];if(!s)return;if((s.gov.rel||0)>15){s.gov.rel+=6;c.debt+=.5}else{s.gov.rel=cl((s.gov.rel||0)-10,-100,100);s.gov.ap=cl(s.gov.ap+2,5,95)}}},
+ {t:'Negar o pedido',d:'Poupa dinheiro. O governante culpa a capital e a relação azeda.',f:(c,pd)=>{const s=G.S.pol2.subs[pd.ctx.i];if(!s)return;s.gov.rel=cl((s.gov.rel||0)-18,-100,100);s.gov.ap=cl(s.gov.ap-3,5,95);s.appr=cl(s.appr-2,3,95)}}]};
+// ---- golpe / autogolpe para qualquer democracia (no Brasil continua valendo a versão original) ----
+const _odds=G.polDictOdds;G.polDictOdds=function(){if(G.S.pol||!G.S.pol2)return _odds();const c=G.S.C[G.S.player],D=G.pol2Dict(),sp=G.pol2Support()*100;const p=cl((D.milSup*.42+sp*.2+c.appr*.28+(100-D.inst)*.1)/100-.18,.02,.92);return{p,mil:D.milSup,cg:sp,ap:c.appr,inst:D.inst,ok:D.milSup>=60&&(sp>=45||c.appr>=55)&&c.dem}};
+const _dcu=G.POL.dictCourt;G.POL.dictCourt=function(){if(G.S.pol||!G.S.pol2)return _dcu();const c=G.S.C[G.S.player],D=G.pol2Dict();if(!c.dem)return{ok:0,msg:'Já não há democracia a erodir.'};if(c.pc<8)return{ok:0,msg:G.pcMsg(8,'Custa 8 de capital político.')};c.pc-=8;D.inst=Math.max(5,D.inst-6);c.scandal+=5;c.appr=cl(c.appr-1,3,92);return{ok:1,msg:'Pressão sobre imprensa e tribunais: instituições −6, escândalo +5.'}};
+const _dmi=G.POL.dictMil;G.POL.dictMil=function(){if(G.S.pol||!G.S.pol2)return _dmi();const c=G.S.C[G.S.player],D=G.pol2Dict();if(c.pc<8)return{ok:0,msg:G.pcMsg(8,'Custa 8 de capital político.')};c.pc-=8;D.milSup=Math.min(100,D.milSup+8);c.shares.defesa*=1.04;return{ok:1,msg:'Cúpula militar agradada: apoio +8 (orçamento de defesa +4%).'}};
+const _cp=G.POL.coup;G.POL.coup=function(){if(G.S.pol||!G.S.pol2)return _cp();const c=G.S.C[G.S.player],D=G.pol2Dict(),o=G.polDictOdds();if(!o||!o.ok)return{ok:0,msg:'Sem apoio suficiente: exige militares ≥ 60 e (base no Legislativo ≥ 45% ou aprovação ≥ 55%).'};D.tries++;
+ if(rr()<o.p){D.on=true;c.dem=false;c.dictator=true;c.reg='Ditadura';if(c.pol){c.pol.tipo='autoritario';c.pol.form='Ditadura (autogolpe)'}c.nextElection=9999;c.stab=cl(c.stab-12,5,98);c.conf=cl(c.conf-14,5,95);c.fxShock+=6;c.autoD={repress:45,revolt:0,unrest:0};D.inst=10;c.corr!=null&&(c.corr=Math.min(100,c.corr+8));
+  Object.keys(G.S.C).forEach(i=>{if(i!==c.id&&G.S.C[i].dem)G.mem(c.id,i,'crise','Golpe de Estado',-22,-14)});
+  G.addNews({title:'GOLPE em '+c.n+': governo fecha o Legislativo e assume poderes plenos',body:'Com apoio das Forças Armadas, o governo suspende eleições e instituições. Democracias reagem com sanções diplomáticas e fuga de capitais.',cs:[c.id],kind:'crise',xy:c.xy});G.addTimeline('Autogolpe: fim da democracia.','crise',c.id);return{ok:1,msg:'O golpe foi consumado. A partir de agora, sem Legislativo e sem eleições, mas com risco de revolta.'}}
+ if(rr()<.55){G.S.over={lost:1,coup:1,at:{...G.S.date},share:0};G.addTimeline('Golpe fracassa; governante é deposto.','crise',c.id);return{ok:0,msg:'O golpe FRACASSOU: você foi deposto.'}}
+ c.appr=cl(c.appr-18,3,92);c.pc=0;c.scandal+=40;D.milSup=Math.max(10,D.milSup-25);D.inst=Math.min(100,D.inst+10);G.addNews({title:'Tentativa de golpe em '+c.n+' fracassa; governo sobrevive enfraquecido',body:'Militares recuam e o Legislativo reage. A crise política é a pior do mandato.',cs:[c.id],kind:'crise',xy:c.xy});return{ok:0,msg:'Golpe fracassado: você sobrevive, mas com aprovação −18, capital político zerado e escândalo.'}};
+// ================= pol3b: Programas (bem-estar, petróleo e fundo, Lei Gerencial) e assentamentos informais (versão das favelas) para qualquer país =================
+// vocabulário do crime organizado e dos assentamentos, por país (texto do jogo; a lista é escolha editorial, não dado estatístico)
+const mk=(txt,v)=>txt.split(',').forEach(i=>GRP[i.trim()]=v),mkS=(txt,v)=>txt.split(',').forEach(i=>SET[i.trim()]=v);
+const GRP={},SET={};
+mk('MEX,COL,ECU','cartéis e gangues');mk('SLV,HND,GTM','maras e gangues');mk('ITA,ALB,SRB,MNE,BGR,UKR,GEO,MDA,BLR,HRV,BIH,MKD,XKX,GRC,MLT,CYP,LTU,LVA,EST,RUS,ROU,SVK,CZE,HUN,ARM,AZE','máfias');
+mk('JPN','yakuza');mk('CHN','tríades e redes criminosas');mk('PER,BOL,PRY,ARG,NIC','narcotraficantes');mk('NGA','gangues e bandos armados');
+mk('IRQ,LBY,SYR,LBN,YEM,SDN,SSD,COD,CAF,TCD,ETH,CMR,PSE','milícias');mk('MLI,NER,BFA,SOM,MOZ','milícias e grupos jihadistas');mk('MMR','grupos armados étnicos');mk('AFG','milícias e redes de contrabando');
+mk('PHL','gangues e narcotraficantes');mk('PAK','gangues e milícias');mk('IND,BGD','quadrilhas e gangues');mk('IRN,SAU,ARE,QAT,KWT,BHR,OMN','redes de contrabando');mk('THA,KHM,LAO,VNM','quadrilhas e redes de tráfico');
+mkS('ARG','villas miseria');mkS('URY','asentamientos');mkS('PRY','bañados e assentamentos');mkS('CHL','campamentos');mkS('PER','pueblos jóvenes');mkS('COL,DOM,BOL,ECU','barrios informais');mkS('VEN','barrios');mkS('MEX','colonias populares');mkS('GTM,NIC','asentamientos');mkS('HND,SLV','colonias');mkS('HTI,MAR,DZA,TUN,SEN,CIV,CMR,MLI,BFA,NER,TGO,BEN,GIN,MRT,TCD,GAB,COG,COD,MDG,DJI,BDI,RWA','bidonvilles');mkS('PAN','barriadas');mkS('JAM','comunidades informais');
+mkS('TUR','gecekondus');mkS('EGY','ashwaiyyat');mkS('LBN,PSE,SYR,JOR','campos de refugiados');mkS('IND,NGA,KEN,ETH','slums');mkS('PAK','katchi abadis');mkS('BGD','bastis');mkS('IDN','kampungs');mkS('PHL','comunidades informais');mkS('ZAF','townships');mkS('AGO','musseques');mkS('MOZ','bairros de caniço');
+mkS('USA,CAN','acampamentos e bairros pobres');mkS('GBR,FRA,DEU,ITA,ESP,PRT,NLD,BEL,CHE,AUT,DNK,SWE,NOR,FIN,IRL,ISL,LUX,JPN,KOR,AUS,NZL','bairros degradados');
+function fl3(c){const id=c&&c.id,g=GRP[id]||'gangues',s=SET[id]||'assentamentos informais';return{g,G:g[0].toUpperCase()+g.slice(1),s,S:s[0].toUpperCase()+s.slice(1)}}
+G.pol2Flavor=fl3;
+const WEL3={social:1.8,saude:1.4,educacao:1.4,habitacao:1.5,previdencia:1.1};
+function ens3(c,P){
+ if(P.muniT==null)P.muniT=c.dem?Math.round(10+rr()*30):-1;P.subs.forEach(s=>{if(!s.rest&&!s.mayor){const w=P.parties.map(p=>Math.max(.2,p.seats/P.size[0])*Math.exp(-1.6*Math.abs((p.ideo-50)/50-s.lean)));s.mayor={party:P.parties[wpk(w)].id,ap:cl(50+G.gauss()*9,20,85)}}});
+ if(!P.law)P.law={gerencial:false};if(!P.welfare)P.welfare={on:false,prog:0,since:0,broke:0};if(!P.stats)P.stats={cassados:0,emendas:0,ops:0};
+ if(!P.favInit){P.favInit=1;
+  // parcela da população em assentamentos informais cai com a renda (estimativa do jogo, não é dado oficial)
+  const gpc=c.ngdp/Math.max(.01,c.pop)*1000,sh=(G.SLUMS&&G.SLUMS[c.id])?cl(G.SLUMS[c.id][0]/100,.0005,.6):cl(.30/(1+Math.pow(gpc/4000,1.1)),.003,.30),seg0=c.q&&c.q.seg!=null?c.q.seg:50;
+  const w=P.subs.map(s=>s.pop*(.55+rr()*.9)*(s.rest?.6:1)),tw=w.reduce((a,b)=>a+b,0)||1;P.favSh=sh;P.favSrc=(G.SLUMS&&G.SLUMS[c.id])?G.SLUMS[c.id][1]:null;
+  P.subs.forEach((s,i)=>{const pop=Math.min(s.pop*.6,c.pop*sh*w[i]/tw);s.seg=cl(seg0+G.gauss()*8,10,95);
+   s.fav={pop,pop0:pop,ctrl:cl(10+(c.corr!=null?c.corr:35)*.4+(60-seg0)*.4+sh*80+G.gauss()*7,5,80),cd:0,ops:0,urbOn:false,urbDone:0,dead:0,res:0}});
+  P.favSpend=0}}
+G.pol2Ens=ens3;
+const sk3=c=>cl(c.ngdp/2200,.003,6),prc3=c=>cl(c.ngdp/Math.max(.01,c.pop)*1000/10000,.15,3);
+G.POL2.favOp=function(i,big){const S=G.S,c=S.C[S.player],P=S.pol2,F=fl3(c);if(!P)return{ok:0,msg:'Sem dados.'};ens3(c,P);const s=P.subs[i],f=s&&s.fav;if(!f)return{ok:0,msg:'Região inválida.'};
+ if(f.pop<.002)return{ok:0,msg:'Não há '+F.s+' relevantes em '+s.n+'.'};if(f.cd>0)return{ok:0,msg:'Aguarde '+f.cd+' meses entre operações em '+s.n+'.'};
+ const pcC=big?10:5;if(c.pc<pcC)return{ok:0,msg:G.pcMsg(pcC,'Capital político insuficiente ('+pcC+').')};c.pc-=pcC;c.debt+=(big?.6:.15)*sk3(c)*(1+f.pop/3);f.cd=big?5:3;f.ops++;P.stats.ops++;
+ const gov=s.gov,ally=gov.party===P.party||P.coalition.includes(gov.party),sh0=c.baseShares.seguranca||1;
+ const p=cl(.38+(c.q&&c.q.seg||50)/220+((c.shares.seguranca||sh0)/sh0-1)*.25+(ally?.1:-.05)+(gov.ap-50)*.0015-f.ctrl/220-(big?.08:0),.08,.88);
+ const x=rr(),size=big?1.8:1,dead=Math.round(rr()*(big?40:12)*(f.ctrl/50)*cl(f.pop0,.05,3));
+ if(x<p*.82){const d=(big?20:11)*(.8+rr()*.5);f.ctrl=Math.max(2,f.ctrl-d);s.seg=cl(s.seg+(big?5:3),0,100);s.appr=cl(s.appr+(big?4:2),3,95);c.appr=cl(c.appr+.4*size,3,92);c.rally=Math.min(8,(c.rally||0)+.7*size);f.dead+=dead;
+  G.addNews({title:'Operação em '+F.s+' de '+s.n+' retoma território',body:'O Estado recupera áreas antes dominadas por '+F.g+' (cenário simulado). O controle deles cai '+d.toFixed(0)+' pontos. '+(dead?dead+' mortes (maioria suspeitos).':''),cs:[c.id],kind:'politica',xy:c.xy});return{ok:1,msg:'Sucesso em '+s.n+': controle de '+F.g+' −'+d.toFixed(0)+'.'}}
+ if(x<p){const d=big?15:8;f.ctrl=Math.max(2,f.ctrl-d);s.seg=cl(s.seg+1,0,100);c.scandal+=big?12:7;c.appr=cl(c.appr-1.2,3,92);s.appr=cl(s.appr-3,3,95);f.dead+=dead*3;
+  G.addNews({title:'Operação em '+s.n+' deixa mortos entre civis',body:'O território é recuperado em parte, mas a ação é denunciada por violações de direitos humanos e vira escândalo (cenário simulado).',cs:[c.id],kind:'escandalo',xy:c.xy});return{ok:1,msg:'Sucesso parcial em '+s.n+', mas com custo político (mortes de civis).'}}
+ f.ctrl=Math.min(95,f.ctrl+(big?7:4));s.seg=cl(s.seg-(big?5:3),0,100);s.appr=cl(s.appr-(big?7:4),3,95);c.appr=cl(c.appr-(big?1.8:.8),3,92);c.scandal+=big?15:8;f.dead+=dead*2;
+ G.addNews({title:'Operação fracassa em '+s.n,body:'As forças de segurança recuam sob forte resistência. '+F.G+' se fortalecem e a violência local aumenta (cenário simulado).',cs:[c.id],kind:'derrota',xy:c.xy});return{ok:0,msg:'FRACASSO em '+s.n+': '+F.g+' se fortalecem, segurança local cai.'}};
+G.POL2.favAll=function(){const S=G.S,c=S.C[S.player],P=S.pol2;if(!P)return{ok:0,msg:'Sem dados.'};ens3(c,P);if(c.pc<40)return{ok:0,msg:G.pcMsg(40,'Operação nacional exige 40 de capital político.')};
+ c.pc-=40;let w=0,l=0,part=0;P.subs.forEach((s,i)=>{const f=s.fav;if(!f||f.pop<.005)return;f.cd=0;const pc0=c.pc;c.pc=99;const res=G.POL2.favOp(i,true);c.pc=pc0;res.ok?(/parcial/.test(res.msg)?part++:w++):l++});
+ return{ok:1,msg:'Operação nacional: '+w+' sucessos, '+part+' parciais, '+l+' fracassos. O desgaste político é alto.'}};
+G.POL2.favUrb=function(i){const S=G.S,c=S.C[S.player],P=S.pol2,F=fl3(c);if(!P)return{ok:0,msg:'Sem dados.'};ens3(c,P);const s=P.subs[i],f=s&&s.fav;if(!f)return{ok:0,msg:'Região inválida.'};if(f.urbOn)return{ok:0,msg:'Programa já em curso.'};if(f.pop<.002)return{ok:0,msg:'Sem '+F.s+' relevantes.'};
+ if(f.ctrl>55)return{ok:0,msg:'Território sob controle de '+F.g+' ('+Math.round(f.ctrl)+'%): sem segurança não há obra. Retome o território antes (abaixo de 55%).'};if(c.pc<8)return{ok:0,msg:G.pcMsg(8,'Capital político insuficiente (8).')};c.pc-=8;f.urbOn=true;return{ok:1,msg:'Programa de urbanização iniciado em '+s.n+'.'}};
+G.POL2.favStop=function(i){const P=G.S.pol2,f=P&&P.subs[i]&&P.subs[i].fav;if(!f||!f.urbOn)return{ok:0,msg:'Sem programa.'};f.urbOn=false;return{ok:1,msg:'Programa interrompido.'}};
+function favStep3(c,P){let spend=0;const F=fl3(c);P.subs.forEach((s,i)=>{const f=s.fav;if(!f)return;if(f.cd>0)f.cd--;const sh0=c.baseShares.seguranca||1;
+  f.ctrl=cl(f.ctrl+(s.seg<50?.25:-.1)+(c.unem>9?.1:0)-((c.shares.seguranca||sh0)/sh0-1)*.3,2,95);
+  if(f.urbOn){if(f.ctrl>72){f.urbOn=false;G.addNews({title:'Urbanização suspensa em '+s.n,body:F.G+' retomaram a área e as obras foram interrompidas.',cs:[c.id],kind:'derrota',xy:c.xy});return}
+   const mv=Math.min(f.pop,f.pop0*.0035*(1-f.ctrl/140)*cl(c.efic||1,.6,1.4)*(1-(c.corr!=null?c.corr:35)/250));f.pop-=mv;f.urbDone+=mv;spend+=mv*3.5*12*prc3(c);s.seg=cl(s.seg+.04,0,100);
+   f.res+=mv/Math.max(1e-6,f.pop0)*100;if(f.res>=8&&rr()<.35){f.res=0;push3(c,'remocao2','Protesto contra remoções em '+s.n,'Moradores resistem às remoções do programa de urbanização. Movimentos sociais ocupam a rua.',{i})}
+   if(f.pop<f.pop0*.02||f.pop<.0005){f.pop=0;f.urbOn=false;G.addNews({title:'Urbanização concluída em '+F.s+' de '+s.n,body:'O programa foi concluído: os antigos moradores têm título de propriedade, água e esgoto.',cs:[c.id],kind:'obra',xy:c.xy});G.addTimeline('Urbanização concluída em '+F.s+' de '+s.n+'.','obra',c.id)}}});
+ P.favSpend=spend}
+G.EVR.remocao2={id:'remocao2',dec:[
+ {t:'Pagar indenização e dialogar',d:'Custa dinheiro, mas desarma o conflito e preserva a obra.',f:c=>{c.debt+=1.5*sk3(c);c.appr=cl(c.appr+.5,3,92)}},
+ {t:'Manter as remoções à força',d:'Mantém o cronograma, mas gera protestos, risco de mortes e desgaste.',f:(c,pd)=>{c.scandal+=8;c.appr=cl(c.appr-1.5,3,92);const s=G.S.pol2.subs[pd.ctx.i];if(s)s.appr=cl(s.appr-5,3,95)}},
+ {t:'Suspender o programa por alguns meses',d:'Acalma a rua, mas atrasa a urbanização e o crime ocupa o espaço.',f:(c,pd)=>{const s=G.S.pol2.subs[pd.ctx.i],f=s&&s.fav;if(f){f.urbOn=false;f.ctrl=Math.min(95,f.ctrl+5)}}}]};
+// ---- bem-estar nórdico (versão genérica) ----
+const _wf=G.POL.welfare,_wfs=G.POL.welfareStop;
+G.POL.welfare=function(){if(G.S.pol||!G.S.pol2)return _wf();const c=G.S.C[G.S.player],P=G.S.pol2;ens3(c,P);if(P.welfare.on)return{ok:0,msg:'O programa já está em curso.'};
+ return G.vote('Modelo de bem-estar nórdico',2.2,k=>{P.welfare={on:true,prog:0,since:G.S.mon,broke:0,k};G.bumpTax(c,1);c.conf=cl(c.conf-3,5,95);G.addNews({title:c.n+' adota o modelo de bem-estar social nórdico',body:'Mais impostos e gasto social crescente por até 12 anos. Resultados dependem da qualidade das instituições e da corrupção.',cs:[c.id],kind:'reforma',xy:c.xy})})};
+G.POL.welfareStop=function(){if(G.S.pol||!G.S.pol2)return _wfs();const c=G.S.C[G.S.player],P=G.S.pol2;if(!P.welfare||!P.welfare.on)return{ok:0,msg:'Sem programa.'};P.welfare.on=false;c.appr=cl(c.appr-3,3,92);return{ok:1,msg:'Programa encerrado. Os gastos voltam ao que o Orçamento definir.'}};
+function welfareStep3(c,P){const w=P.welfare;if(!w.on)return;const yrs=(G.S.mon-w.since)/12;w.prog=Math.min(1,yrs/12);const eff=cl(1-(c.corr!=null?c.corr:35)/80,.15,1);w.eff=eff;
+ let below=false;for(const k of Object.keys(WEL3)){if(c.baseShares[k]==null)continue;const need=c.baseShares[k]*(1+(WEL3[k]-1)*w.prog)*.9;if(c.shares[k]<need)below=true}
+ if(below){w.broke++;w.prog=Math.max(0,w.prog-.02);if(w.broke===6)G.addNews({title:'Governo descumpre o compromisso do bem-estar',body:'Cortes no gasto social abaixo do patamar corroem os resultados do modelo.',cs:[c.id],kind:'crise',xy:c.xy})}else w.broke=Math.max(0,w.broke-1);
+ for(const k of Object.keys(WEL3)){if(c.baseShares[k]==null)continue;const want=c.baseShares[k]*(1+(WEL3[k]-1)*w.prog);if(c.shares[k]<want)c.shares[k]+=Math.min(want-c.shares[k],c.baseShares[k]*.004)}
+ const tgt=c.baseTax+5*w.prog;if(c.taxRate<tgt-.3)G.bumpTax(c,.06);
+ const m=c.M;if(m&&m.lab){m.lab.gini=Math.max(.24,m.lab.gini-.00032*eff*(below?.2:1));m.lab.inf=Math.max(5,m.lab.inf-.02*eff);if(m.pov!=null)m.pov=Math.max(1,m.pov*(1-.0035*eff))}
+ if(c.q){c.q.saude=Math.min(98,c.q.saude+.01*eff);c.q.educ=Math.min(98,c.q.educ+.01*eff)}}
+// ---- Lei de Responsabilidade Gerencial (versão para governantes regionais) ----
+const _gr=G.POL.gerencial;
+G.POL.gerencial=function(){if(G.S.pol||!G.S.pol2)return _gr();const c=G.S.C[G.S.player],P=G.S.pol2;ens3(c,P);if(P.law.gerencial)return{ok:0,msg:'Já em vigor.'};
+ return G.vote('Lei de Responsabilidade Gerencial',1.8,k=>{P.law.gerencial=true;G.addNews({title:'Lei de Responsabilidade Gerencial entra em vigor em '+c.n,body:'Governantes regionais que falham por muito tempo podem ser cassados e os melhores recebem mais repasses. (Versão do jogo, adaptada da proposta brasileira.)',cs:[c.id],kind:'reforma',xy:c.xy})})};
+function gerStep3(c,P){if(!P.law.gerencial)return;
+ P.subs.forEach(s=>{if(s.rest)return;const sc=(s.gov.ap+s.appr)/2;if(sc<42&&s.gov.ap<38)s.low=(s.low||0)+1;else s.low=Math.max(0,(s.low||0)-1);
+  if(s.low>=18){s.low=0;P.stats.cassados++;const ww=P.parties.map(p=>p.seats+.1);s.gov={party:P.parties[wpk(ww)].id,ap:50,rel:0};G.addNews({title:'Governante de '+s.n+' é cassado pela Lei Gerencial',body:'Anos de desempenho ruim em serviços básicos levam à cassação. Um novo governante assume.',cs:[c.id],kind:'politica',xy:c.xy})}});
+ if(G.mIdx()%12===0){P.subs.filter(s=>!s.rest).sort((a,b)=>(b.gov.ap+b.appr)-(a.gov.ap+a.appr)).slice(0,3).forEach(s=>{s.gov.ap=cl(s.gov.ap+3,5,95);s.appr=cl(s.appr+1,3,95);P.stats.emendas++})}}
+// ---- passo mensal de todos os programas ----
+function pol3bMonth(){const S=G.S,P=S&&S.pol2,c=S&&S.C[S.player];if(!P||!c||S.over)return;ens3(c,P);
+ welfareStep3(c,P);if(c.oil&&G.POL.oilStep)G.POL.oilStep(c);favStep3(c,P);gerStep3(c,P);c.polSpend=P.favSpend||0;
+ if(P.welfare.on)c.polAppr=cl((c.polAppr||0)+P.welfare.prog*1.4*(P.welfare.eff||.5)-(P.welfare.broke>6?1.5:0),-12,12);
+ if(!c.oil&&!c.oilFound&&rr()<.0035*cl(1.4-(c.com||0)*1.5,.2,1.2)&&G.mIdx()-(S.m0||0)>6){c.oilFound=1;push3(c,'petroleo','Descoberta de petróleo','Uma nova província petrolífera é confirmada. A produção cresce por cerca de seis anos até o pico, rendendo perto de 3,5% do PIB por ano. O que fazer com a riqueza?')}}
+const _m3b=G.monthStep;G.monthStep=function(){_m3b();pol3bMonth()};
 })(window);
 
 /* ---- ui1.js ---- */
@@ -2801,7 +2978,7 @@ U.pl=()=>G.S.C[G.S.player];
 U.state={panel:null,speed:0,acc:0,unread:0,newsFilter:'todas',tlFilter:'todas',infraType:'ferrovia',infraLoc:0,infraLoc2:1,dipSel:null,statSel:'gdp',gloss:false,started:false};
 // ---------- modal ----------
 U.modal=function(...kids){const b=$('#mbox');b.innerHTML='';kids.flat().forEach(k=>b.appendChild(k));$('#modal').classList.add('open');U.state.modalOpen=true};
-U.closeModal=function(){$('#modal').classList.remove('open');U.state.modalOpen=false;U.afterModal&&U.afterModal();U.afterModal=null};
+U.closeModal=function(){$('#modal').classList.remove('open');U.state.modalOpen=false;U.afterModal&&U.afterModal();U.afterModal=null;setTimeout(()=>{try{U.decAlert&&U.decAlert()}catch(e){}},50)};
 // ---------- toasts ----------
 const KIND={acordo:'ACORDO',crise:'CRISE',escandalo:'ESCÂNDALO',eleicao:'ELEIÇÕES',investimento:'NOVO INVESTIMENTO',reforma:'REFORMA APROVADA',derrota:'DERROTA',obra:'INFRAESTRUTURA',proposta:'PROPOSTA',conquista:'CONQUISTA','aliança':'ALIANÇA','sanção':'SANÇÃO',rompimento:'ROMPIMENTO',tarifa:'TARIFA',economia:'ECONOMIA'};U.KIND=KIND;
 G.onNews=function(n,mine){if(!U.state.started)return;U.state.unread++;const my=mine||(n.cs||[]).includes(G.S.player);
@@ -2813,13 +2990,14 @@ U.alert=function(txt,k,fn){const box=$('#toasts');if(!box)return;const e=h('div'
 U.decAlert=function(){const c=U.pl(),box=$('#toasts');if(!c||!box)return;const L=c.pending.filter(p=>!p.opt||!p.seen);let el=$('#decalert');if(!L.length){el&&el.remove();return}
  const blk=L.some(p=>!p.opt),tx=(blk?'⚡ Decisão necessária (tempo pausado): ':'📝 Nova decisão: ')+L[0].title+(L.length>1?' (+'+(L.length-1)+')':'');
  if(!el){el=h('div',{id:'decalert',class:'toast dec'});box.append(el)}
- if(el.dataset.t!==tx){el.dataset.t=tx;el.innerHTML='';el.append(h('span',{class:'grow'},tx),h('button',{class:'sm pri',on:{click:()=>{const i=c.pending.findIndex(p=>!p.opt);U.showDecision(i>=0?i:c.pending.indexOf(L[0]))}}},'Decidir'),blk?null:h('button',{class:'x',title:'Dispensar aviso',on:{click:()=>{L.forEach(p=>p.seen=1);U.decAlert()}}},'✕'))}};
+ if(el.dataset.t!==tx){el.dataset.t=tx;el.innerHTML='';el.append(h('span',{class:'grow'},tx),h('button',{class:'sm pri',on:{click:()=>{const i=c.pending.findIndex(p=>!p.opt);U.showDecision(i>=0?i:c.pending.indexOf(L[0]))}}},'Decidir'),...(blk?[]:[h('button',{class:'x',title:'Dispensar aviso',on:{click:()=>{L.forEach(p=>p.seen=1);U.decAlert()}}},'✕')]))}
+ if(blk||L.some(p=>!p.auto)){const q=blk?c.pending.findIndex(p=>!p.opt):c.pending.indexOf(L.find(p=>!p.auto));if(q>=0&&U.state.started&&!U.state.modalOpen){const pp=c.pending[q];pp.auto=1;U.showDecision(q)}}};
 U.showNews=function(n){const cs=(n.cs||[]).map(c=>G.S.C[c]&&G.S.C[c].n).filter(Boolean);const c0=n.cs&&G.S.C[n.cs[0]];
  const why=c0&&c0.last?`Contexto de ${c0.n}: crescimento ${nf(c0.g,1)}%, inflação ${nf(c0.infl,1)}%, desemprego ${nf(c0.unem,1)}%, aprovação ${nf(c0.appr,0)}%.`:'';
  U.modal(h('h2',null,n.title),h('p',{class:'mu'},(n.d?G.dateStr(n.d):'')+' · '+(KIND[n.kind]||'Notícia')),h('p',null,n.body),cs.length?h('p',null,h('b',null,'Países envolvidos: '),cs.join(', ')):null,why?h('p',{class:'mu'},'Causas e contexto: '+why):null,
   h('div',{class:'btns'},n.xy?h('button',{class:'pri',on:{click:()=>{U.closeModal();M.flyTo(n.xy[0],n.xy[1],.35,.5,0,1500)}}},'Ver no mapa'):null,h('button',{on:{click:U.closeModal}},'Fechar')))};
 // ---------- topo ----------
-const IND=[['PIB',c=>U.usd(c.ngdp),null],['RESULTADO',c=>{const d=G.fin(c).deficitPct;return(d>.05?'▼ Déficit ':d<-.05?'▲ Superávit ':'Equilíbrio ')+U.pct(Math.abs(d),1)},c=>{const d=G.fin(c).deficitPct;return d>.05?'dn':d<-.05?'up':''}],['INFLAÇÃO',c=>U.pct(c.infl),c=>c.infl>8?'dn':c.infl<5?'up':''],['DESEMPREGO',c=>U.pct(c.unem),c=>c.unem>c.nairu+2?'dn':''],['APROVAÇÃO',c=>U.pct(c.appr,0),c=>c.appr<40?'dn':c.appr>55?'up':''],['DÍVIDA/PIB',c=>U.pct(G.fin(c).debtRatio,0),c=>G.fin(c).debtRatio>100?'dn':'']];
+const IND=[['CAP. POLÍTICO',c=>(Math.floor(c.pc*10)/10)+' pts',c=>c.pc<10?'dn':c.pc>40?'up':''],['PIB',c=>U.usd(c.ngdp),null],['RESULTADO',c=>{const d=G.fin(c).deficitPct;return(d>.05?'▼ Déficit ':d<-.05?'▲ Superávit ':'Equilíbrio ')+U.pct(Math.abs(d),1)},c=>{const d=G.fin(c).deficitPct;return d>.05?'dn':d<-.05?'up':''}],['INFLAÇÃO',c=>U.pct(c.infl),c=>c.infl>8?'dn':c.infl<5?'up':''],['DESEMPREGO',c=>U.pct(c.unem),c=>c.unem>c.nairu+2?'dn':''],['APROVAÇÃO',c=>U.pct(c.appr,0),c=>c.appr<40?'dn':c.appr>55?'up':''],['DÍVIDA/PIB',c=>U.pct(G.fin(c).debtRatio,0),c=>G.fin(c).debtRatio>100?'dn':'']];
 U.buildTop=function(){const t=$('#top');t.innerHTML='';t.classList.remove('hidden');const ch=h('div',{id:'chips'});t.appendChild(ch);ch.appendChild(h('div',{class:'chip date',id:'c_date'},h('small',null,'Data'),h('b')));ch.appendChild(h('div',{class:'chip country',id:'c_country'},h('div',null,h('small',null,'País'),h('b')),h('button',{class:'sm',title:'Centralizar no seu país',on:{click:()=>M.flyCountry(G.S.player)}},'◎')));
  IND.forEach((x,i)=>ch.appendChild(h('div',{class:'chip',id:'c_'+i},h('small',null,x[0]),h('b'))));
  const sp=h('div',{id:'speed'},h('button',{id:'sp0',title:'Pausar (espaço)',on:{click:()=>U.setSpeed(0)}},'⏸'),...[1,2,5,10,20].map(s=>h('button',{id:'sp'+s,on:{click:()=>U.setSpeed(s)}},s+'x')),h('button',{class:'sm',title:'+1 dia',on:{click:()=>U.step(1)}},'+1d'),h('button',{class:'sm',title:'+1 semana',on:{click:()=>U.step(7)}},'+1s'),h('button',{class:'sm',title:'+1 mês',on:{click:()=>U.step(31)}},'+1m'));t.appendChild(sp);U.setSpeed(0)};
@@ -2857,6 +3035,7 @@ M.cb.frame=function(){const t=performance.now(),dt=Math.min(.25,(t-lastT)/1000);
  if(performance.now()-(U._ul||0)>300){U._ul=performance.now();U.updateBottom()}};
 U.showDecision=function(pi){const c=U.pl();if(pi==null)pi=Math.max(0,c.pending.findIndex(p=>!p.opt));const pd=c.pending[pi];if(!pd)return;const e=G.EVR[pd.ev];
  U.modal(h('div',{class:'pill '+(pd.opt?'':'bad')},pd.opt?'DECISÃO DE GOVERNO · opcional':'CRISE · decisão necessária'),h('h2',{style:{margin:'6px 0'}},pd.title),h('p',null,pd.body),h('p',{class:'mu'},`Quadro atual: PIB ${nf(c.g,1)}%, inflação ${nf(c.infl,1)}%, desemprego ${nf(c.unem,1)}%, déficit ${nf(G.fin(c).deficitPct,1)}% do PIB.`),
+  ...(pd.opt?[h('div',{class:'btns'},h('button',{on:{click:()=>{pd.seen=1;U.closeModal();U.decAlert()}}},'Decidir depois'))]:[]),
   ...e.dec.map((o,i)=>h('div',{class:'card'},h('h4',null,String.fromCharCode(65+i)+') '+o.t),h('p',null,o.d),h('div',{class:'btns'},h('button',{class:'pri',on:{click:()=>{const r=G.resolve(pi,i);U.closeModal();U.toast('Decisão: '+r);U.afterTick(true)}}},'Escolher')))));
  U.afterModal=null};
 U.toast=function(msg,kind){const t=h('div',{class:'toast '+(kind||''),role:'status',on:{click:()=>t.remove()}},msg);$('#toasts').prepend(t);setTimeout(()=>t.remove(),5000)};
@@ -3092,7 +3271,7 @@ P.estados=()=>{const S=G.S;if(!S.regions||!S.regions[0].sd)return S.pol2?U.pol2E
   sec('Ranking dos estados (toque no cabeçalho para ordenar; toque na linha para detalhes)',h('div',{class:'tbl-wrap'},h('table',{class:'data-table wide'},h('thead',null,head),h('tbody',null,...body))),para('Verde = melhor, vermelho = pior dentro do indicador. ▲▼ = posição no IDH frente ao início do jogo. ✓ = valor inicial conferido em fonte consultada (IDHM 2021 do PNUD; esgoto: SNIS/Censo 2022).')),
   sec('Como ler e de onde vêm os números',h('ul',null,h('li',null,'IDH = média geométrica de saúde (expectativa de vida), educação e renda, ancorada no valor inicial de cada estado e recalculada conforme essas três dimensões mudam no jogo.'),h('li',null,'Saneamento e água avançam mais rápido quando você gasta em infraestrutura, ambiente e habitação, e saltam quando constrói obras de Saneamento ou Rede de água no estado.'),h('li',null,'Qualidade de vida (0-100): IDH 30%, saneamento 20%, segurança 15%, emprego 10%, saúde 10%, mortalidade infantil 10%, alfabetização 5%. A ponderação é escolha do jogo, não índice oficial.'),h('li',null,'Valores iniciais aproximados: IDHM 2021, Censo 2022, SNIS e tábuas do IBGE, reunidos sem acesso direto aos arquivos originais. Só 10 IDHs e 4 valores de esgoto foram conferidos; o resto pode errar alguns pontos.')))]};
 U.P=P;U.sec=sec;U.kv=kv;U.para=para;U.act=act;U.ro=ro;U.rangeRow=rangeRow;
-U.renderPanel=function(){const id=U.state.panel;if(!id||!P[id])return;const sc=$('#pbody').scrollTop;$('#ptitle').textContent=(U.SEC.find(s=>s[0]===id)||[0,''])[1];const b=$('#pbody');b.innerHTML='';[].concat(P[id]()).flat().forEach(x=>x&&b.appendChild(x));b.scrollTop=sc};
+U.renderPanel=function(){const id=U.state.panel;if(!id||!P[id])return;const sc=$('#pbody').scrollTop;$('#ptitle').textContent=(U.SEC.find(s=>s[0]===id)||[0,''])[1];const b=$('#pbody');b.innerHTML='';if(U.state.started&&id!=='jogo'){const _c=U.pl();b.appendChild(h('div',{style:{padding:'6px 10px',margin:'0 0 8px',border:'1px solid #9a7630',borderRadius:'8px',background:'#d8b45a18',fontSize:'13px'}},'⭐ Capital político: ',h('b',null,(Math.floor(_c.pc*10)/10)+' pts'),h('span',{class:'mu'},' · ações custam 3–40 pts')))}[].concat(P[id]()).flat().forEach(x=>x&&b.appendChild(x));b.scrollTop=sc};
 })(window);
 
 /* ---- ui3.js ---- */
@@ -3135,7 +3314,7 @@ function programasTab(c){const Pl=G.S.pol;const apoio=sec('Apoio popular',h('div
    h('div',{class:'btns'},btn('Fazer comício (−6 capital)',()=>G.POL.rally('comicio')),btn('Campanha de mídia (−4, US$ 0,5 bi)',()=>G.POL.rally('midia'))),
    Pl?h('div',{class:'btns'},h('select',{id:'selVis',style:{maxWidth:'150px'}},...G.S.regions.map(r=>h('option',{value:r.id},r.id+' · '+r.n))),btn('Visitar o estado (−3)',()=>G.POL.rally('visita',document.getElementById('selVis').value))):null,
    para('Popularidade vem principalmente da economia. Comícios e mídia dão fôlego curto (dissipa em alguns meses), e a mídia paga pode virar escândalo se a corrupção for alta.'));
- if(!Pl)return[apoio,para('Bem-estar nórdico, fundo soberano e Lei Gerencial: implementados só no Brasil nesta versão.')];
+ if(!Pl)return G.S.pol2?[apoio,...U.pol2Programas(c)]:[apoio,para('Bem-estar nórdico, fundo soberano e Lei Gerencial: implementados só no Brasil nesta versão.')];
  const w=Pl.welfare,o=Pl.oil;
  return[apoio,
   sec('Modelo de bem-estar nórdico',h('p',{class:'mu'},'Eleva gradualmente imposto (+5 p.p. do PIB) e gasto social, saúde, educação e habitação por 12 anos. Reduz desigualdade e pobreza, se o Estado entregar: com corrupção alta, o efeito encolhe. Cortar o gasto abaixo do patamar quebra o compromisso. Exige votação difícil no Congresso.'),
@@ -3143,21 +3322,21 @@ function programasTab(c){const Pl=G.S.pol;const apoio=sec('Apoio popular',h('div
   sec('Petróleo e fundo soberano',o?h('div',null,h('div',{class:'grid'},kv('Receita do petróleo',U.usd(o.rev)+'/ano'),kv('Destino ao fundo',nf(o.fund*100,0)+'%'),kv('Saldo do fundo',U.usd(o.fundBal)),kv('Entra no Orçamento',U.usd(o.spend)+'/ano')),para('Parte gasta valoriza o câmbio (doença holandesa) e aumenta a corrupção. O fundo rende 3,5% ao ano e libera 3% do saldo ao Orçamento.')):para('Nenhuma descoberta ainda. Eventos de petróleo ocorrem ao acaso (chance baixa por mês) e pedem uma decisão: fundo soberano ao estilo da Noruega, meio a meio, ou gastar tudo.')),
   sec('Lei de Responsabilidade Gerencial',para('Baseada na proposta de Renan Santos (Missão), noticiada pela Itatiaia em 5/8/2026: prefeito que falha em água, vacinação e educação pode ser cassado e perder direitos políticos por 8 anos; os melhores recebem mais emendas. A proposta real não define metas numéricas: os limites aqui (nota de gestão abaixo de 48 e aprovação abaixo de 38% por 18 meses) são escolha do jogo.'),
    Pl.law.gerencial?h('div',{class:'grid'},kv('Situação','em vigor'),kv('Prefeitos cassados',Pl.stats.cassados),kv('Prefeitos premiados',Pl.stats.emendas)):h('div',{class:'btns'},btn('Propor ao Congresso',()=>G.POL.gerencial(),{pri:1})))]}
-function favelasTab(c){const Pl=G.S.pol;if(!Pl)return[para('Favelas: implementado só no Brasil nesta versão.')];const S=G.S;const tot=Object.values(Pl.fav).reduce((a,f)=>a+f.pop,0),t0=Object.values(Pl.fav).reduce((a,f)=>a+f.pop0,0);
+function favelasTab(c){const Pl=G.S.pol;if(!Pl)return G.S.pol2?U.pol2Favelas(c):[para('Favelas: implementado só no Brasil nesta versão.')];const S=G.S;const tot=Object.values(Pl.fav).reduce((a,f)=>a+f.pop,0),t0=Object.values(Pl.fav).reduce((a,f)=>a+f.pop0,0);
  return[sec('Favelas e comunidades urbanas',h('div',{class:'grid'},kv('Moradores hoje',nf(tot,2)+' mi'),kv('Início do jogo',nf(t0,1)+' mi'),kv('Operações feitas',Pl.stats.ops),kv('Gasto de urbanização',U.usd(Pl.favSpend||0)+'/ano')),
    para('Ocupar o território (operação) reduz o controle de facções, mas pode fracassar, causar mortes de civis e virar escândalo. Só com controle abaixo de 55% dá para urbanizar (água, esgoto, títulos), o que leva anos. Dados: total de 16,4 mi e percentuais de AM, AP, PA e PR conferidos no Censo 2022; os outros estados são estimativas minhas.'),
    h('div',{class:'btns'},btn('Operação nacional em todos os estados (−40 capital, alto risco)',()=>G.POL.favAll()))),
   ...S.regions.slice().sort((a,b)=>Pl.fav[b.id].pop-Pl.fav[a.id].pop).filter(r=>Pl.fav[r.id].pop0>.02).map(r=>{const f=Pl.fav[r.id];return h('div',{class:'card',style:{padding:'8px'}},h('div',{class:'row'},h('b',{style:{width:'34px'}},r.id),h('small',{class:'grow'},nf(f.pop,2)+' mi ('+nf(f.pop/r.pop*100,1)+'% do estado)'+(f.ver?' ✓':' ~')+(f.urbOn?' · urbanizando':''))),
    row('Controle de facções',f.ctrl,nf(f.ctrl,0)+'%',f.ctrl>60?'r':f.ctrl<35?'g':'y'),
    h('div',{class:'btns'},btn('Operação',()=>G.POL.favOp(r.id,false),{dis:f.cd>0}),btn('Ampla',()=>G.POL.favOp(r.id,true),{dis:f.cd>0}),f.urbOn?btn('Parar obras',()=>G.POL.favStop(r.id)):btn('Urbanizar',()=>G.POL.favUrb(r.id)),f.cd>0?h('small',null,'espera '+f.cd+'m'):null))})]}
-function ditaduraTab(c){const Pl=G.S.pol;
+function ditaduraTab(c){const Pl=G.S.pol||(G.S.pol2?{dict:G.pol2Dict()}:null);
  if(!c.dem){const D=G.polD(c);return[sec('Regime sem eleições',h('div',{class:'grid'},kv('Regime',c.pol.form),kv('Descontentamento',nf(D.unrest||0,0)+'/100'),kv('Revolta acumulada',nf(D.revolt,0)+'/100 (100 = queda)'),kv('Repressão',nf(D.repress,0)+'/100')),U.rangeRow('Nível de repressão','Contém protestos; custa imagem externa e confiança',0,100,1,D.repress,v=>nf(v,0),v=>G.POL.setRepress(v)),para('Aprovação baixa, inflação e desemprego alimentam o descontentamento. Se a revolta chegar a 100, o regime cai.'),
    c.dictator?h('div',{class:'btns'},btn('Convocar eleições e restaurar a democracia',()=>G.POL.restoreDem(c))):null)]}
  if(!Pl)return[para('Golpe: implementado só no Brasil nesta versão.')];const o=G.polDictOdds(),D=Pl.dict;
  return[sec('Caminho para o poder absoluto',para('Dá para fechar o regime, mas exige apoio forte das Forças Armadas e da base. Se falhar, você pode ser deposto. Se der certo: sem Congresso, sem eleições e leis por decreto, mas sanções de democracias, fuga de capitais e risco permanente de revolta.'),
    h('div',{class:'grid'},kv('Apoio militar',nf(D.milSup,0)+'/100 (precisa de 60)'),kv('Base governista',nf(o.cg,0)+'% (45 ou aprovação 55)'),kv('Aprovação',nf(o.ap,0)+'%'),kv('Instituições (imprensa e tribunais)',nf(D.inst,0)+'/100'),kv('Chance de êxito',nf(o.p*100,0)+'%'),kv('Pode tentar',o.ok?'Sim':'Ainda não')),
    h('div',{class:'btns'},btn('Agradar militares (−8 capital)',()=>G.POL.dictMil()),btn('Pressionar imprensa e tribunais (−8)',()=>G.POL.dictCourt()),btn('TENTAR O GOLPE',()=>G.POL.coup(),{dis:!o.ok})))]}
-P.poder=()=>{const c=U.pl();U.polTab=U.polTab||'regime';const nav=h('div',{class:'btns',style:{flexWrap:'wrap',marginBottom:'8px'}},...TABS.map(([k,n])=>h('button',{class:U.polTab===k?'pri':'',on:{click:()=>{U.polTab=k;U.afterTick(true)}}},n)));
+P.poder=()=>{const c=U.pl();U.polTab=U.polTab||'regime';const nav=h('div',{class:'btns',style:{flexWrap:'wrap',marginBottom:'8px'}},...TABS.map(([k,n])=>h('button',{class:U.polTab===k?'pri':'',on:{click:()=>{U.polTab=k;U.afterTick(true)}}},k==='favelas'&&!G.S.pol?(G.pol2Flavor?G.pol2Flavor(U.pl()).S:'Assentamentos'):n)));
  const T={regime:regimeTab,partidos:partidosTab,cargos:cargosTab,congresso:congressoTab,programas:programasTab,favelas:favelasTab,ditadura:ditaduraTab}[U.polTab];return[nav,...[].concat(T(c)).flat()]};
 // detalhe dos cargos no modal do estado
 U.polDetail=function(r){const S=G.S,Pl=S.pol;if(!Pl||!Pl.ufs[r.id])return null;const u=Pl.ufs[r.id],f=Pl.fav[r.id];
@@ -3228,9 +3407,12 @@ const _pe=P.estatisticas;P.estatisticas=()=>{const out=_pe(),c=U.pl(),gr=G.grade
 const G=root.G,U=root.UI,h=U.h,nf=U.nf,sec=U.sec,kv=U.kv,para=U.para;
 const bar=(v,c)=>h('div',{class:'bar '+(c||'')},h('i',{style:{width:Math.max(0,Math.min(100,v))+'%'}}));
 const btn=(t,fn,dis)=>h('button',{disabled:U.ro()||dis,on:{click:U.act(fn)}},t);
-const note='Dados aproximados (estimativas do jogo, não conferidas em fonte única). Detalhes individuais e resultados regionais são simulados.';
+const note0='Dados aproximados (estimativas do jogo, não conferidas em fonte única). Detalhes individuais e resultados regionais são simulados.';
+const noteGen='Partidos e regiões GENÉRICOS e simulados: o jogo ainda não tem os partidos e as divisões reais deste país. Número de cadeiras, regiões e pesos são calibrados por população, regime e ideologia.';
+let note=note0;
+const noteFor=P=>P.gen?noteGen:('Composição do Legislativo e regiões de fontes públicas'+(P.y?' (eleição/ano de referência: '+P.y+')':'')+'. '+(P.q==='real'?'PIB regional de estatísticas oficiais. ':'Parte do PIB regional é ESTIMATIVA onde não há dado oficial. ')+(P.note?'Fonte: '+P.note+'. ':'')+'Posição ideológica dos partidos é classificação aproximada; votações, governos regionais atuais, prefeitos e eventos são simulados.');
 const pn=(P,id)=>(P.parties.find(p=>p.id===id)||{n:id}).n;
-U.pol2Partidos=function(c){const P=G.S.pol2,co=new Set(P.coalition),sp=G.pol2Support();
+U.pol2Partidos=function(c){const P=G.S.pol2,co=new Set(P.coalition),sp=G.pol2Support();note=noteFor(P);
  const sel=h('select',{id:'selParty2',style:{maxWidth:'180px'}},...P.parties.map(p=>h('option',{value:p.id,selected:p.id===P.party},p.id+' · '+p.n)));
  return[sec('Seu partido e sua base',h('div',{class:'grid'},kv('Partido',pn(P,P.party)),kv(P.chs[0][0],nf(sp*100,0)+'% de apoio'),kv('Maioria',sp>=.5?'sim':'não'),kv(P.sn,nf(G.pol2GovShare()*100,0)+'% aliados')),
   h('div',{class:'btns'},sel,btn('Filiar-se / trocar (−20 capital)',()=>G.POL2.setParty(document.getElementById('selParty2').value))),
@@ -3239,20 +3421,53 @@ U.pol2Partidos=function(c){const P=G.S.pol2,co=new Set(P.coalition),sp=G.pol2Sup
    return h('div',{class:'card',style:{padding:'8px'}},h('div',{class:'row'},h('b',{style:{width:'62px'}},p.id),h('span',{class:'grow'},p.n+(ally?' ✓':'')),h('b',null,p.s[0]+' ('+nf(p.s[0]/P.size[0]*100,0)+'%)')),
     h('div',{class:'row'},h('small',{style:{width:'120px'}},'posição '+p.ideo+'/100'),bar(P.loy[p.id],P.loy[p.id]>=55?'g':P.loy[p.id]<35?'r':'y'),h('b',{style:{width:'34px',textAlign:'right'}},nf(P.loy[p.id],0))),
     c.dem&&p.id!==P.party?h('div',{class:'btns'},btn(ally?'Tirar da coalizão':'Convidar (−8 capital)',()=>G.POL2.coalition(p.id,!ally))):null)}))]};
-U.pol2Cargos=function(c){const P=G.S.pol2,co=new Set(P.coalition);co.add(P.party);const L=P.subs.slice().sort((a,b)=>b.gov.ap-a.gov.ap);
+U.pol2Cargos=function(c){const P=G.S.pol2,co=new Set(P.coalition);co.add(P.party);note=noteFor(P);const L=P.subs.slice().sort((a,b)=>b.gov.ap-a.gov.ap);
  return[sec('Chefia de governo',h('div',{class:'grid'},kv('Cargo',P.ex),kv('Partido',pn(P,P.party)),kv('Aprovação',nf(c.appr,0)+'%'),kv('Capital político',nf(c.pc,0)))),
   sec(P.gt+' · '+P.sn,para(note),...L.map(s=>h('div',{class:'card',style:{padding:'8px'}},h('div',{class:'row'},h('span',{class:'grow'},h('b',null,s.n),' · '+s.gov.party+(co.has(s.gov.party)?' (aliado)':'')),h('b',{style:{width:'38px',textAlign:'right'}},nf(s.gov.ap,0)+'%')),
    h('div',{class:'btns'},btn('Visitar (−3)',()=>G.POL2.visit(P.subs.indexOf(s)))))))]};
 U.pol2Congresso=function(c){const P=G.S.pol2,sp=G.pol2Support();
  return[sec('Como o Legislativo decide',para(c.dem?`Chance de aprovar um projeto difícil hoje: ${nf(G.billOdds(c,1),0)}%. O apoio efetivo na casa baixa é de ${nf(sp*100,0)}% e sobe com aprovação, lealdade e coalizão.`:'Legislativo controlado pelo partido dominante; leis passam por quase unanimidade.')),
-  ...P.chs.map((ch,i)=>sec(ch[0]+' ('+ch[1]+' cadeiras)',...P.parties.filter(p=>p.s[i]>0).sort((a,b)=>b.s[i]-a.s[i]).map(p=>h('div',{class:'row'},h('span',{style:{width:'62px'}},p.id),bar(p.s[i]/ch[1]*100*1.6,P.loy[p.id]>=55||p.id===P.party?'g':'y'),h('b',{style:{width:'44px',textAlign:'right'}},p.s[i])))))]};
+  ...P.chs.map((ch,i)=>sec(ch[0]+' ('+ch[1]+' cadeiras)',...P.parties.filter(p=>p.s[i]>0).sort((a,b)=>b.s[i]-a.s[i]).map(p=>h('div',{class:'row'},h('span',{style:{width:'62px'}},p.id),bar(p.s[i]/ch[1]*100*1.6,P.loy[p.id]>=55||p.id===P.party?'g':'y'),h('b',{style:{width:'44px',textAlign:'right'}},p.s[i]))))),
+  ...(P.log&&P.log.length?[sec('Agenda legislativa recente',...P.log.slice(0,8).map(x=>h('div',{class:'card',style:{padding:'8px'}},h('div',null,h('b',null,x.t)),h('small',null,x.r+' · '+x.v))))]:[])]};
 U.pol2Estados=function(){const P=G.S.pol2,c=U.pl(),co=new Set(P.coalition);co.add(P.party);const rows=P.subs.slice().sort((a,b)=>b.pop-a.pop);
- return[sec(P.sn+' · '+c.n,para('Indicadores regionais simulados a partir do total nacional (população e PIB aproximados; sem fronteiras no mapa nesta versão).'),
+ return[sec(P.sn+' · '+c.n,para('Indicadores regionais simulados a partir do total nacional (população e PIB aproximados; sem fronteiras no mapa nesta versão).'+' '+noteFor(P)),
   h('div',{class:'tbl-wrap'},h('table',{class:'data-table wide'},h('thead',null,h('tr',null,...['Região','Pop.','PIB','Desemp.','Aprov.','Governo'].map(x=>h('th',null,x)))),
    h('tbody',null,...rows.map(s=>h('tr',null,h('td',{style:{whiteSpace:'nowrap'}},h('b',null,s.n)),h('td',null,U.pop(s.pop)),h('td',null,U.usd(s.gdp/100*c.ngdp)),h('td',null,nf(Math.min(40,c.unem*s.uf),1)+'%'),h('td',null,nf(s.appr,0)+'%'),h('td',null,s.gov.party+(co.has(s.gov.party)?' ✓':'')))))))),
-  para('✓ = governo regional aliado. Visite regiões na aba Poder › Cargos para elevar a aprovação local.')]};
+  para('✓ = governo regional aliado. Visite regiões na aba Poder › Cargos para elevar a aprovação local.'),
+  sec('Eleições locais',para(P.muniT>0?'Próxima eleição local em '+P.muniT+' meses. Os prefeitos das capitais regionais abaixo são simulados; o resultado depende da sua aprovação, do alinhamento da região e da força do seu partido.'+(P.muni&&P.muni.last?' Última: '+P.muni.last.y+', aliados em '+Math.round(P.muni.last.sh*100)+'% das capitais.':''):'Este regime não realiza eleições locais livres.'),
+   h('div',null,...P.subs.filter(s=>s.mayor).slice(0,30).map(s=>h('small',{style:{display:'inline-block',marginRight:'12px'}},s.cap+': '+s.mayor.party+(co.has(s.mayor.party)?' ✓':'')))))]};
+// ---- Programas (bem-estar, petróleo e fundo, Lei Gerencial) ----
+const pdisp=x=>x<1?nf(x*1000,0)+' mil':nf(x,2)+' mi';
+U.pol2Programas=function(c){const P=G.S.pol2;G.pol2Ens(c,P);const w=P.welfare,o=c.oil,gr=P.law.gerencial;
+ return[sec('Modelo de bem-estar nórdico',h('p',{class:'mu'},'Eleva gradualmente imposto (+5 p.p. do PIB) e gasto social, saúde, educação e habitação por 12 anos. Reduz desigualdade e pobreza, se o Estado entregar: com corrupção alta, o efeito encolhe. Cortar o gasto abaixo do patamar quebra o compromisso. Exige votação difícil no Legislativo.'),
+   w.on?h('div',null,h('div',{class:'grid'},kv('Avanço',nf(w.prog*100,0)+'%'),kv('Eficácia (pela corrupção)',nf((w.eff||0)*100,0)+'%'),kv('Gini',c.M&&c.M.lab?nf(c.M.lab.gini*100,1):'—'),kv('Compromisso',w.broke>6?'ROMPIDO':'em dia')),h('div',{class:'btns'},btn('Encerrar programa',()=>G.POL.welfareStop()))):h('div',{class:'btns'},btn('Propor ao Legislativo',()=>G.POL.welfare()))),
+  sec('Petróleo e fundo soberano',o?h('div',null,h('div',{class:'grid'},kv('Receita do petróleo',U.usd(o.rev)+'/ano'),kv('Destino ao fundo',nf(o.fund*100,0)+'%'),kv('Saldo do fundo',U.usd(o.fundBal)),kv('Entra no Orçamento',U.usd(o.spend)+'/ano')),para('Parte gasta valoriza o câmbio (doença holandesa) e aumenta a corrupção. O fundo rende 3,5% ao ano e libera 3% do saldo ao Orçamento.')):para('Nenhuma descoberta ainda. Eventos de petróleo ocorrem ao acaso (chance baixa por mês, menor em países que já dependem de commodities) e pedem uma decisão: fundo soberano ao estilo da Noruega, meio a meio, ou gastar tudo.')),
+  sec('Lei de Responsabilidade Gerencial',para('Adaptada da proposta de Renan Santos (Missão), noticiada em 5/8/2026, que no Brasil vale para prefeitos. Aqui vale para os governantes das '+P.sn.toLowerCase()+': quem fica 18 meses com aprovação baixa pode ser cassado, e os três melhores recebem mais repasses todo ano. Os limites numéricos são escolha do jogo.'),
+   gr?h('div',{class:'grid'},kv('Situação','em vigor'),kv('Governantes cassados',P.stats.cassados),kv('Regiões premiadas',P.stats.emendas)):h('div',{class:'btns'},btn('Propor ao Legislativo',()=>G.POL.gerencial())))]};
+// ---- Assentamentos informais (versão das favelas) ----
+U.pol2Favelas=function(c){const P=G.S.pol2,F=G.pol2Flavor(c);G.pol2Ens(c,P);const L=P.subs.map((s,i)=>({s,i})).filter(x=>x.s.fav&&x.s.fav.pop0>.0015).sort((a,b)=>b.s.fav.pop-a.s.fav.pop);
+ const tot=P.subs.reduce((a,s)=>a+(s.fav?s.fav.pop:0),0),t0=P.subs.reduce((a,s)=>a+(s.fav?s.fav.pop0:0),0);
+ return[sec(F.S+' e áreas sob controle de '+F.g,h('div',{class:'grid'},kv('Moradores hoje',pdisp(tot)),kv('Início do jogo',pdisp(t0)),kv('Operações feitas',P.stats.ops),kv('Gasto de urbanização',U.usd(P.favSpend||0)+'/ano')),
+   para((P.favSrc?'Parcela da população em assentamentos informais: dado do Banco Mundial/ONU-Habitat (ODS 11.1.1, ano '+P.favSrc+'). A divisão entre as regiões e o controle por '+F.g+' são simulados.':'Sem dado oficial para este país: a parcela da população em assentamentos informais é ESTIMADA pela renda do país e repartida entre as regiões; o controle por '+F.g+' é simulado.')+' Ocupar o território (operação) reduz o controle de '+F.g+', mas pode fracassar, causar mortes de civis e virar escândalo. Só com controle abaixo de 55% dá para urbanizar (água, esgoto, títulos), o que leva anos.'),
+   h('div',{class:'btns'},btn('Operação nacional em todas as regiões (−40 capital, alto risco)',()=>G.POL2.favAll()))),
+  ...(L.length?L.map(({s,i})=>{const f=s.fav;return h('div',{class:'card',style:{padding:'8px'}},h('div',{class:'row'},h('b',{style:{width:'120px'}},s.n),h('small',{class:'grow'},pdisp(f.pop)+' ('+nf(f.pop/Math.max(1e-6,s.pop)*100,1)+'% da região)'+(f.urbOn?' · urbanizando':''))),
+   h('div',{class:'row'},h('small',{style:{width:'120px'}},'Controle de '+F.g),bar(f.ctrl,f.ctrl>60?'r':f.ctrl<35?'g':'y'),h('b',{style:{width:'44px',textAlign:'right'}},nf(f.ctrl,0)+'%')),
+   h('div',{class:'btns'},btn('Operação',()=>G.POL2.favOp(i,false),f.cd>0),btn('Ampla',()=>G.POL2.favOp(i,true),f.cd>0),f.urbOn?btn('Parar obras',()=>G.POL2.favStop(i)):btn('Urbanizar',()=>G.POL2.favUrb(i)),f.cd>0?h('small',null,'espera '+f.cd+'m'):null))}):[para('Este país tem pouquíssimos '+F.s+' segundo os dados do jogo.')])]};
 })(window);
 
 
-window.addEventListener('load',()=>{try{var neok=false;try{neok=MAP.useNE()}catch(e){console.warn('NE falhou',e)}try{if(neok)throw 0;var tp=(window.Datamap&&Datamap.prototype&&Datamap.prototype.worldTopo)||window.__lowTopo;if(tp){WORLD_DATA.geoSrc=(window.__lowTopo&&tp!==window.__lowTopo)?'datamaps (alta resolução)':'datamaps (baixa resolução)';MAP.useReal(tp)}}catch(e){console.warn('geo real falhou',e)}try{if(WORLD_DATA.ufSrc&&/Natural/.test(WORLD_DATA.ufSrc))throw 0;var rr=MAP.importGeo(JSON.parse(UF_GEOJSON));if(rr.ok)WORLD_DATA.ufSrc='contorno traçado de mapa político do Brasil (~6 km de resolução)'}catch(e){console.warn('uf embutido falhou',e)}try{MAP.restoreGeo()}catch(e){}MAP.init(document.getElementById('map'));UI.startScreen()}catch(e){document.body.insertAdjacentHTML('beforeend','<pre style="position:fixed;z-index:99;left:10px;top:10px;color:#f88;background:#000;padding:10px;max-width:90vw;white-space:pre-wrap">Erro ao iniciar: '+String(e&&e.stack||e)+'</pre>');console.error(e)}});</script>
+window.addEventListener('load',()=>{const $=id=>document.getElementById(id),L=$('loading'),bar=L.querySelector('#lbar i'),tx=$('ltxt');
+G.pcMsg=(need,t)=>{const pc=G.S.C[G.S.player].pc,v=Math.floor(pc*10)/10,f=Math.max(0,Math.ceil((need-pc)*10)/10);return(t||'Capital político insuficiente.')+' Você tem '+v+' pts • Requer '+need+' pts (faltam '+f+').'};
+const st=[['Carregando mapa-múndi…',()=>{var neok=false;try{neok=MAP.useNE()}catch(e){console.warn('NE falhou',e)}try{if(neok)throw 0;var tp=(window.Datamap&&Datamap.prototype&&Datamap.prototype.worldTopo)||window.__lowTopo;if(tp){WORLD_DATA.geoSrc=(window.__lowTopo&&tp!==window.__lowTopo)?'datamaps (alta resolução)':'datamaps (baixa resolução)';MAP.useReal(tp)}}catch(e){console.warn('geo real falhou',e)}}],
+['Carregando fronteiras dos estados…',()=>{try{if(WORLD_DATA.ufSrc&&/Natural/.test(WORLD_DATA.ufSrc))throw 0;var rr=MAP.importGeo(JSON.parse(UF_GEOJSON));if(rr.ok)WORLD_DATA.ufSrc='contorno traçado de mapa político do Brasil (~6 km de resolução)'}catch(e){console.warn('uf embutido falhou',e)}try{MAP.restoreGeo()}catch(e){}}],
+['Montando o globo…',()=>{MAP.init($('map'))}],
+['Preparando a simulação…',()=>{UI.startScreen()}]];
+const fail=e=>{L.style.display='none';document.body.insertAdjacentHTML('beforeend','<pre style="position:fixed;z-index:99;left:10px;top:10px;color:#f88;background:#000;padding:10px;max-width:90vw;white-space:pre-wrap">Erro ao iniciar: '+String(e&&e.stack||e)+'</pre>');console.error(e)};
+const set=(p,t)=>{bar.style.width=p+'%';tx.textContent=(t||'')+' '+Math.round(p)+'%'};
+const menu=()=>{const m=$('menu'),sl=G.hasSave('auto')?'auto':G.hasSave('slot1')?'slot1':null;$('mcont').hidden=!sl;m.hidden=false;
+$('mnew').onclick=()=>{m.hidden=true};$('mhow').onclick=()=>UI.tutorial();
+$('mcont').onclick=()=>{if(!G.load(sl)){UI.toast('Não foi possível carregar o save.');return}m.hidden=true;MAP.reset();MAP.mode='politico';MAP.paint();$('start').classList.add('hidden');$('sc').classList.remove('open');UI.state.started=true;UI.state.unread=0;UI.buildTop();UI.flagBadge();UI.buildSide();UI.buildBottom();$('modesel').value='politico';UI.legend();UI.setSpeed(0);MAP.flyCountry(G.S.player,2800);UI.afterTick(true);MAP.refreshInfra(true)}};
+let k=0;set(5,'Iniciando…');const next=()=>{if(k>=st.length){set(100,'Pronto!');setTimeout(()=>{L.style.opacity=0;setTimeout(()=>{L.style.display='none';menu()},500)},350);return}
+set(5+k/st.length*90,st[k][0]);setTimeout(()=>{try{st[k][1]()}catch(e){return fail(e)}k++;set(5+k/st.length*90,k<st.length?st[k][0]:'Finalizando…');setTimeout(next,60)},60)};next()});
+</script>
 </body></html>
