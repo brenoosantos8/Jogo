@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
 #toasts{top:30%!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:min(420px,calc(100vw - 24px))!important;flex-direction:column;align-items:stretch;z-index:25!important;pointer-events:none}
 #toasts .toast{pointer-events:auto;display:flex;align-items:center;gap:8px;font-size:15px;padding:10px 12px;max-width:100%;animation:none;box-shadow:0 10px 30px #000c}
-#toasts .toast .grow{flex:1;cursor:pointer;line-height:1.25}#toasts .toast.dec{border:1px solid #d8b45a}
+#decalert{position:fixed;right:max(8px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:24;display:flex;align-items:center;gap:8px;width:fit-content;max-width:calc(100vw - 16px);padding:8px 8px 8px 12px;font-size:14px;border-radius:999px;pointer-events:auto;animation:none;box-shadow:0 6px 20px #000c;border:1px solid #d8b45a}#toasts .toast .grow{flex:1;cursor:pointer;line-height:1.25}#toasts .toast.dec{border:1px solid #d8b45a}
 #toasts .toast button.x{background:none;border:0;color:#9aa;cursor:pointer;padding:0 4px;font-size:14px}
 </style>
 <style>
@@ -2296,7 +2296,7 @@ M.init=function(el){host=el;renderer=new THREE.WebGLRenderer({antialias:true,log
  labelEl=document.createElement('div');labelEl.className='labels';el.appendChild(labelEl);hoverEl=document.createElement('div');hoverEl.className='hover';el.appendChild(hoverEl);
  selMark=new THREE.Mesh(new THREE.RingGeometry(.9,1,48),new THREE.MeshBasicMaterial({color:'#ffe28a',side:THREE.DoubleSide,transparent:true,opacity:.9,depthTest:false}));selMark.visible=false;scene.add(selMark);
  bindInput();resize();addEventListener('resize',resize);requestAnimationFrame(loop);M.setFlat(true);if(!M.flat)M.paint()};
-M.setFlat=function(on){if(!M.FLAT||!M._flatReady)return;if(on&&!M.FLAT.cv)M.FLAT.init(host);M.flat=!!on;const fc=M.FLAT.cv;
+M.setFlat=function(on){on=true;if(!M.FLAT||!M._flatReady)return;if(on&&!M.FLAT.cv)M.FLAT.init(host);M.flat=!!on;const fc=M.FLAT.cv;
  if(on){renderer.domElement.style.opacity=0;labelEl.style.display='none';hoverEl.style.display='none';fc.style.display='block';if(M.FLAT.ov)M.FLAT.ov.style.display='block';M.clearCity&&M.clearCity();const v=M.view;if(!M._flatSeen){M._flatSeen=1;v.lon=10;v.lat=18;v.dist=M.FLAT.maxDist()*.985}v.tilt=0;v.head=0;v.dist=Math.min(v.dist,M.FLAT.maxDist());M.FLAT.dirty=true}
  else{renderer.domElement.style.opacity=1;labelEl.style.display='';fc.style.display='none';if(M.FLAT.ov)M.FLAT.ov.style.display='none';lastPaintKey='';M.paint();M.refreshInfra(true)}
  M.cb.flat&&M.cb.flat(M.flat)};
@@ -2978,7 +2978,7 @@ U.pl=()=>G.S.C[G.S.player];
 U.state={panel:null,speed:0,acc:0,unread:0,newsFilter:'todas',tlFilter:'todas',infraType:'ferrovia',infraLoc:0,infraLoc2:1,dipSel:null,statSel:'gdp',gloss:false,started:false};
 // ---------- modal ----------
 U.modal=function(...kids){const b=$('#mbox');b.innerHTML='';kids.flat().forEach(k=>b.appendChild(k));$('#modal').classList.add('open');U.state.modalOpen=true};
-U.closeModal=function(){$('#modal').classList.remove('open');U.state.modalOpen=false;U.afterModal&&U.afterModal();U.afterModal=null;setTimeout(()=>{try{U.decAlert&&U.decAlert()}catch(e){}},50)};
+U.closeModal=function(){$('#modal').classList.remove('open');U.state.modalOpen=false;U.state.decModal=false;U.afterModal&&U.afterModal();U.afterModal=null;setTimeout(()=>{try{U.decAlert&&U.decAlert()}catch(e){}},50)};
 // ---------- toasts ----------
 const KIND={acordo:'ACORDO',crise:'CRISE',escandalo:'ESCÂNDALO',eleicao:'ELEIÇÕES',investimento:'NOVO INVESTIMENTO',reforma:'REFORMA APROVADA',derrota:'DERROTA',obra:'INFRAESTRUTURA',proposta:'PROPOSTA',conquista:'CONQUISTA','aliança':'ALIANÇA','sanção':'SANÇÃO',rompimento:'ROMPIMENTO',tarifa:'TARIFA',economia:'ECONOMIA'};U.KIND=KIND;
 G.onNews=function(n,mine){if(!U.state.started)return;U.state.unread++;const my=mine||(n.cs||[]).includes(G.S.player);
@@ -2988,10 +2988,10 @@ G.onNews=function(n,mine){if(!U.state.started)return;U.state.unread++;const my=m
 U.alert=function(txt,k,fn){const box=$('#toasts');if(!box)return;const e=h('div',{class:'toast '+(k||'')},h('span',{class:'grow',on:{click:()=>{e.remove();fn&&fn()}}},(KIND[k]?KIND[k]+': ':'')+txt),h('button',{class:'x',title:'Fechar',on:{click:()=>e.remove()}},'✕'));box.prepend(e);
  [...box.children].filter(x=>x.id!=='decalert').slice(2).forEach(x=>x.remove());setTimeout(()=>e.remove(),7000)};
 U.decAlert=function(){const c=U.pl(),box=$('#toasts');if(!c||!box)return;const L=c.pending.filter(p=>!p.opt||!p.seen);let el=$('#decalert');if(!L.length){el&&el.remove();return}
- const blk=L.some(p=>!p.opt),tx=(blk?'⚡ Decisão necessária (tempo pausado): ':'📝 Nova decisão: ')+L[0].title+(L.length>1?' (+'+(L.length-1)+')':'');
- if(!el){el=h('div',{id:'decalert',class:'toast dec'});box.append(el)}
- if(el.dataset.t!==tx){el.dataset.t=tx;el.innerHTML='';el.append(h('span',{class:'grow'},tx),h('button',{class:'sm pri',on:{click:()=>{const i=c.pending.findIndex(p=>!p.opt);U.showDecision(i>=0?i:c.pending.indexOf(L[0]))}}},'Decidir'),...(blk?[]:[h('button',{class:'x',title:'Dispensar aviso',on:{click:()=>{L.forEach(p=>p.seen=1);U.decAlert()}}},'✕')]))}
- if(blk||L.some(p=>!p.auto)){const q=blk?c.pending.findIndex(p=>!p.opt):c.pending.indexOf(L.find(p=>!p.auto));if(q>=0&&U.state.started&&!U.state.modalOpen){const pp=c.pending[q];pp.auto=1;U.showDecision(q)}}};
+ const blk=L.some(p=>!p.opt),tx=(blk?'⚡ Decisão':'📝 Decisão')+(L.length>1?' ('+L.length+')':'');
+ if(!el){el=h('div',{id:'decalert',class:'toast dec'});document.getElementById('app').appendChild(el)}
+ el.title=L[0].title;if(el.dataset.t!==tx){el.dataset.t=tx;el.innerHTML='';el.append(h('span',{class:'grow'},tx),h('button',{class:'sm pri',on:{click:()=>{const i=c.pending.findIndex(p=>!p.opt);if(i>=0)return U.showDecision(i);const q=L[0];q.seen=1;U.showDecision(c.pending.indexOf(q));U.decAlert()}}},'Decidir'))}
+ if(blk){const q=c.pending.findIndex(p=>!p.opt);if(q>=0&&U.state.started&&!U.state.modalOpen)U.showDecision(q)}};
 U.showNews=function(n){const cs=(n.cs||[]).map(c=>G.S.C[c]&&G.S.C[c].n).filter(Boolean);const c0=n.cs&&G.S.C[n.cs[0]];
  const why=c0&&c0.last?`Contexto de ${c0.n}: crescimento ${nf(c0.g,1)}%, inflação ${nf(c0.infl,1)}%, desemprego ${nf(c0.unem,1)}%, aprovação ${nf(c0.appr,0)}%.`:'';
  U.modal(h('h2',null,n.title),h('p',{class:'mu'},(n.d?G.dateStr(n.d):'')+' · '+(KIND[n.kind]||'Notícia')),h('p',null,n.body),cs.length?h('p',null,h('b',null,'Países envolvidos: '),cs.join(', ')):null,why?h('p',{class:'mu'},'Causas e contexto: '+why):null,
@@ -3000,8 +3000,8 @@ U.showNews=function(n){const cs=(n.cs||[]).map(c=>G.S.C[c]&&G.S.C[c].n).filter(B
 const IND=[['CAP. POLÍTICO',c=>(Math.floor(c.pc*10)/10)+' pts',c=>c.pc<10?'dn':c.pc>40?'up':''],['PIB',c=>U.usd(c.ngdp),null],['RESULTADO',c=>{const d=G.fin(c).deficitPct;return(d>.05?'▼ Déficit ':d<-.05?'▲ Superávit ':'Equilíbrio ')+U.pct(Math.abs(d),1)},c=>{const d=G.fin(c).deficitPct;return d>.05?'dn':d<-.05?'up':''}],['INFLAÇÃO',c=>U.pct(c.infl),c=>c.infl>8?'dn':c.infl<5?'up':''],['DESEMPREGO',c=>U.pct(c.unem),c=>c.unem>c.nairu+2?'dn':''],['APROVAÇÃO',c=>U.pct(c.appr,0),c=>c.appr<40?'dn':c.appr>55?'up':''],['DÍVIDA/PIB',c=>U.pct(G.fin(c).debtRatio,0),c=>G.fin(c).debtRatio>100?'dn':'']];
 U.buildTop=function(){const t=$('#top');t.innerHTML='';t.classList.remove('hidden');const ch=h('div',{id:'chips'});t.appendChild(ch);ch.appendChild(h('div',{class:'chip date',id:'c_date'},h('small',null,'Data'),h('b')));ch.appendChild(h('div',{class:'chip country',id:'c_country'},h('div',null,h('small',null,'País'),h('b')),h('button',{class:'sm',title:'Centralizar no seu país',on:{click:()=>M.flyCountry(G.S.player)}},'◎')));
  IND.forEach((x,i)=>ch.appendChild(h('div',{class:'chip',id:'c_'+i},h('small',null,x[0]),h('b'))));
- const sp=h('div',{id:'speed'},h('button',{id:'sp0',title:'Pausar (espaço)',on:{click:()=>U.setSpeed(0)}},'⏸'),...[1,2,5,10,20].map(s=>h('button',{id:'sp'+s,on:{click:()=>U.setSpeed(s)}},s+'x')),h('button',{class:'sm',title:'+1 dia',on:{click:()=>U.step(1)}},'+1d'),h('button',{class:'sm',title:'+1 semana',on:{click:()=>U.step(7)}},'+1s'),h('button',{class:'sm',title:'+1 mês',on:{click:()=>U.step(31)}},'+1m'));t.appendChild(sp);U.setSpeed(0)};
-U.setSpeed=function(s){U.state.speed=s;['0',1,2,5,10,20].forEach(k=>{const b=$('#sp'+k);if(b)b.classList.toggle('on',+k===s)})};
+ const sp=h('div',{id:'speed'},h('button',{id:'sp0',title:'Pausar (espaço)',on:{click:()=>U.setSpeed(0)}},'⏸'),...[.5,1,2,5,10,20].map(s=>h('button',{id:'sp'+String(s).replace('.','_'),on:{click:()=>U.setSpeed(s)}},s+'x')),h('button',{class:'sm',title:'+1 dia',on:{click:()=>U.step(1)}},'+1d'),h('button',{class:'sm',title:'+1 semana',on:{click:()=>U.step(7)}},'+1s'),h('button',{class:'sm',title:'+1 mês',on:{click:()=>U.step(31)}},'+1m'));t.appendChild(sp);U.setSpeed(0)};
+U.setSpeed=function(s,keep){U.state.speed=s;if(!keep)U.state.prevSpeed=0;['0',.5,1,2,5,10,20].forEach(k=>{const b=$('#sp'+String(k).replace('.','_'));if(b)b.classList.toggle('on',+k===s)})};
 U.step=function(n){if(G.S.over&&!G.S.spectator){}G.advanceDays(n);U.afterTick(true)};
 const setT=(e,t)=>{if(e.textContent!==t)e.textContent=t};
 let _tc=null;
@@ -3019,25 +3019,25 @@ U.closePanel=function(){U.state.panel=null;$('#panel').classList.remove('open');
 // ---------- rodapé ----------
 U.buildBottom=function(){const b=$('#bottom');b.innerHTML='';b.classList.remove('hidden');
  const sel=h('select',{id:'modesel','aria-label':'Modo do mapa',on:{change:e=>{M.mode=e.target.value;U.legend()}}},...Object.entries(M.MODES).map(([k,v])=>h('option',{value:k},v.n)));
- b.appendChild(h('div',{class:'crumb'},h('b',{id:'lvl'},'PAÍS'),h('span',{class:'mu',id:'selinfo'},'')));b.appendChild(h('div',{class:'crumb'},h('span',{class:'mu'},'Mapa'),sel));b.appendChild(h('button',{id:'flatbtn',title:'Alternar entre mapa plano e globo 3D (cidades 3D só no globo)',on:{click:()=>M.setFlat(!M.flat)}},M.flat?'🌐 Globo 3D':'🗺 Mapa plano'));M.cb.flat=f=>{const e=$('#flatbtn');if(e)e.textContent=f?'🌐 Globo 3D':'🗺 Mapa plano'};b.appendChild(h('div',{class:'legend',id:'legend'}));
- b.appendChild(h('div',{class:'crumb mu hint',style:{fontSize:'11px'}},'Arraste: mover · Roda: zoom · No globo: Shift/botão direito gira e inclina'));U.legend()};
+ b.appendChild(h('div',{class:'crumb'},h('b',{id:'lvl'},'PAÍS'),h('span',{class:'mu',id:'selinfo'},'')));b.appendChild(h('div',{class:'crumb'},h('span',{class:'mu'},'Mapa'),sel));b.appendChild(h('div',{class:'legend',id:'legend'}));
+ b.appendChild(h('div',{class:'crumb mu hint',style:{fontSize:'11px'}},'Arraste: mover · Roda ou pinça: zoom'));U.legend()};
 U.legend=function(){const L=$('#legend'),m=M.MODES[M.mode];L.innerHTML='';if(!m.leg[0]){L.appendChild(h('span',{class:'mu'},'Fronteiras políticas'));return}const dv=['diplo','aprovacao'].includes(M.mode);L.appendChild(h('span',{class:'mu'},m.leg[0]));L.appendChild(h('i',{style:{background:dv?'linear-gradient(90deg,#b5483f,#59606b,#3f9e6a)':'linear-gradient(90deg,#16263a,#245577,#2f8c9a,#8cc9a0,#f1dc8a)'}}));L.appendChild(h('span',{class:'mu'},m.leg[1]))};
 U.updateBottom=function(){const l=$('#lvl');if(!l)return;l.textContent=M.level();const S=G.S;let t='';if(M.selRegion&&S.regions){const r=S.regions.find(x=>x.id===M.selRegion);if(r)t=' › '+r.n}$('#selinfo').textContent=t};
 // ---------- loop e avanço ----------
 U.afterTick=function(force){const S=G.S;const c=U.pl();
- U.decAlert();if(c.pending.some(p=>!p.opt)&&U.state.speed)U.setSpeed(0);
+ U.decAlert();if(c.pending.some(p=>!p.opt)){if(U.state.speed>.5){U.state.prevSpeed=U.state.speed;U.setSpeed(.5,1)}}
  if(S.over&&S.over.lost&&!S.overShown){S.overShown=1;U.setSpeed(0);U.modal(h('h2',null,'Fim de governo'),h('p',null,`Você perdeu a eleição com ${nf(S.over.share,1)}% dos votos. O mundo continua: acompanhe em modo espectador (ações do presidente ficam desativadas).`),h('div',{class:'btns'},h('button',{class:'pri',on:{click:()=>{S.spectator=1;U.closeModal()}}},'Continuar como espectador'),h('button',{on:{click:()=>location.reload()}},'Nova partida')))}
  U.updateTop();U.updateSide();U.updateBottom();if(U.state.panel&&(force||U.state.dirty)){U.state.dirty=0;U.renderPanel()}M.refreshInfra();};
 let lastMon=-1,lastT=performance.now();
 M.cb.frame=function(){const t=performance.now(),dt=Math.min(.25,(t-lastT)/1000);lastT=t;if(!U.state.started)return;const S=G.S;
- if(U.state.speed&&!U.state.modalOpen&&!G.hasPending()){U.state.acc+=dt*U.state.speed*2;let n=0;while(U.state.acc>=1&&n<12){U.state.acc--;n++;const m=S.mon;G.advanceDay();if(S.mon!==m){U.state.dirty=1;if(S.mon%12===0)G.save('auto')}if(G.hasPending())break}if(n)U.afterTick(false)}
+ if(U.state.speed&&(!U.state.modalOpen||U.state.decModal)){U.state.acc+=dt*U.state.speed*2;let n=0;while(U.state.acc>=1&&n<12){U.state.acc--;n++;const m=S.mon;G.advanceDay();if(S.mon!==m){U.state.dirty=1;if(S.mon%12===0)G.save('auto')}}if(n)U.afterTick(false)}
  else if(!U.state.speed){}
  if(performance.now()-(U._ul||0)>300){U._ul=performance.now();U.updateBottom()}};
 U.showDecision=function(pi){const c=U.pl();if(pi==null)pi=Math.max(0,c.pending.findIndex(p=>!p.opt));const pd=c.pending[pi];if(!pd)return;const e=G.EVR[pd.ev];
  U.modal(h('div',{class:'pill '+(pd.opt?'':'bad')},pd.opt?'DECISÃO DE GOVERNO · opcional':'CRISE · decisão necessária'),h('h2',{style:{margin:'6px 0'}},pd.title),h('p',null,pd.body),h('p',{class:'mu'},`Quadro atual: PIB ${nf(c.g,1)}%, inflação ${nf(c.infl,1)}%, desemprego ${nf(c.unem,1)}%, déficit ${nf(G.fin(c).deficitPct,1)}% do PIB.`),
   ...(pd.opt?[h('div',{class:'btns'},h('button',{on:{click:()=>{pd.seen=1;U.closeModal();U.decAlert()}}},'Decidir depois'))]:[]),
   ...e.dec.map((o,i)=>h('div',{class:'card'},h('h4',null,String.fromCharCode(65+i)+') '+o.t),h('p',null,o.d),h('div',{class:'btns'},h('button',{class:'pri',on:{click:()=>{const r=G.resolve(pi,i);U.closeModal();U.toast('Decisão: '+r);U.afterTick(true)}}},'Escolher')))));
- U.afterModal=null};
+ U.state.decModal=true;U.afterModal=null};
 U.toast=function(msg,kind){const t=h('div',{class:'toast '+(kind||''),role:'status',on:{click:()=>t.remove()}},msg);$('#toasts').prepend(t);setTimeout(()=>t.remove(),5000)};
 // ---------- tela de escolha ----------
 U.startScreen=function(){G.newGame({player:'BRA',seed:12345});const S=G.S;S.player=null;S.regions=null;M.reset();M.mode='economico';M.paint();M.auto=true;M.view.dist=3.4;U.state.started=false;
@@ -3064,7 +3064,7 @@ U.begin=function(id,o){G.newGame({player:id,seed:(Date.now()^(Math.random()*1e9)
  M.refreshInfra(true);if(!localStorage.getItem('presidente_tut')){try{localStorage.setItem('presidente_tut','1')}catch(e){}U.tutorial()}};
 U.tutorial=function(){U.modal(h('h2',null,'Bem-vindo, presidente'),h('p',null,'O tempo começa pausado. Em cada mês a economia, o Congresso, os outros governos e os eventos do mundo avançam de forma independente.'),
  h('div',{class:'card'},h('h4',null,'Como governar'),h('p',null,'Menu esquerdo: Economia e Orçamento mexem em juros, impostos e gastos. Política mostra o Congresso. Infra-estrutura constrói obras que aparecem no mapa. Diplomacia negocia com outros países.')),
- h('div',{class:'card'},h('h4',null,'Mapa'),h('p',null,'Aproxime até ver estados e cidades. No globo 3D (botão na barra inferior), o zoom máximo no Brasil mostra uma cidade procedural, que cresce ou encolhe com a economia. Troque o modo do mapa na barra inferior.')),
+ h('div',{class:'card'},h('h4',null,'Mapa'),h('p',null,'Aproxime até ver estados e cidades. O zoom máximo mostra o mapa detalhado; a cidade procedural foi desativada. A economia. Troque o modo do mapa na barra inferior.')),
  h('div',{class:'card'},h('h4',null,'Por que isso aconteceu?'),h('p',null,'Em Economia, clique no “?” azul ao lado de crescimento, inflação ou desemprego para ver os motivos reais dentro da simulação.')),h('div',{class:'btns'},h('button',{class:'pri',on:{click:U.closeModal}},'Começar')))};
 U.onMapPick=function(p){const S=G.S;if(p.region){M.selRegion=p.region.id;U.state.pick=p;U.openRegion(p)}else if(p.id){U.state.dipSel=p.id;M.select(p.id);if(p.id===S.player){U.closePanel()}else{U.state.panel=null;U.openPanel('diplomacia')}}};
 U.openRegion=function(p){const r=p.region,c=U.pl();const kv=(k,v)=>h('div',{class:'kv'},h('small',null,k),h('b',null,v));
